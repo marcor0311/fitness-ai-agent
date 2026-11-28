@@ -21,7 +21,7 @@
   <rect x="1" y="1" width="1158" height="592" rx="22" fill="#f8fbff" stroke="#bdcce0" stroke-width="2"/>
 
   <g aria-hidden="true">
-    <path class="edge" d="M809 73H430"/>
+    <path class="edge" d="M809 77H430"/>
     <path class="edge" d="M78 113v81"/>
     <path class="edge" d="M391 198v-81"/>
     <path class="edge" d="M424 252h273"/>
@@ -29,7 +29,7 @@
     <path class="edge" d="M216 360v111"/>
     <path class="edge" d="M780 360v46q0 10-10 10H679q-10 0-10 10v45"/>
     <path class="edge" d="M548 515H428"/>
-    <path class="edge" d="M238 559v17h887q10 0 10-10V111q0-10-10-10h-20"/>
+    <path class="edge" d="M1101 77h24q10 0 10 10v479q0 10-10 10H238v-13"/>
   </g>
 
   <text class="edge-label" x="94" y="149">Aviso de sesión</text>
@@ -40,7 +40,7 @@
   <text class="edge-label" x="561" y="296" text-anchor="middle">Publica el reporte</text>
   <text class="edge-label" x="230" y="420">Muestra el reporte privado</text>
   <text class="edge-label" x="683" y="445">Envía el correo</text>
-  <text class="edge-label" x="488" y="501" text-anchor="middle">Abrís el enlace</text>
+  <text class="edge-label" x="488" y="501" text-anchor="middle">Abre enlace</text>
 
   <rect class="surface" x="53" y="33" width="371" height="80" rx="15"/>
   <g class="icon" transform="translate(75 57)">
@@ -89,13 +89,15 @@
     <path d="m1 5 12.5 8L26 5"/>
   </g>
   <text class="small-title" x="611" y="511">Gmail</text>
-  <text class="node-detail" x="611" y="537">Recibís el enlace privado</text>
+  <text class="node-detail" x="611" y="537">Correo con enlace</text>
 
-  <text class="edge-label" x="619" y="60" text-anchor="middle">Entrenás y guardás la sesión</text>
-  <text class="edge-label" x="1095" y="560" text-anchor="end">Revisás tu reporte</text>
-  <rect x="809" y="28" width="292" height="99" rx="17" fill="#e5f1ff" stroke="#92b6e0"/>
-  <circle cx="861" cy="77" r="30" fill="#d3e8ff"/>
-  <circle cx="861" cy="69" r="8" fill="#2165b3"/>
-  <path d="M844 93a17 17 0 0 1 34 0z" fill="#2165b3"/>
-  <text class="node-title" x="913" y="85">Vos</text>
+  <text class="edge-label" x="619" y="64" text-anchor="middle">Registra el entrenamiento</text>
+  <text class="edge-label" x="1095" y="560" text-anchor="end">Consulta el reporte</text>
+  <rect class="surface" x="809" y="33" width="292" height="88" rx="15"/>
+  <g class="icon" transform="translate(831 60)">
+    <circle cx="13" cy="6" r="5"/>
+    <path d="M2 25v-2a11 11 0 0 1 22 0v2"/>
+  </g>
+  <text class="small-title" x="873" y="72">Persona que entrena</text>
+  <text class="node-detail" x="873" y="97">Registra y revisa su sesión</text>
 </svg>
