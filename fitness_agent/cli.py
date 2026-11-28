@@ -64,7 +64,7 @@ def main(argv=None):
     coach_parser.add_argument("--sender", help="config: cuenta de Gmail que envía (la del token).")
     coach_parser.add_argument("--gmail-token-file", help=(
         "config: importar un token de Gmail (gmail.send) a .env; el archivo original se conserva."))
-    coach_parser.add_argument("--fixture", choices=("synthetic", "b-lower"), default="synthetic",
+    coach_parser.add_argument("--fixture", choices=("synthetic", "synthetic-upper", "b-lower"), default="synthetic",
                               help="preview/validate/email-test: fuente local de datos.")
     coach_parser.add_argument("--report-link-file", help="email-test: archivo privado con un enlace autorizado del reporte.")
     coach_parser.add_argument("--analysis-file", help="preview/validate/email-test: comentario guardado en JSON.")
