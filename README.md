@@ -1,29 +1,18 @@
-# Fitness Report Agent
+<p align="center"><sub>Lift Intelligence</sub></p>
 
-**Lift Intelligence** compara las series de un entrenamiento con tu historial de Hevy. El agente genera un reporte interactivo y te envía un enlace privado por correo.
+<h1 align="center">Train smarter<br>Grow stronger</h1>
 
-- [Probar con datos de muestra](#probar-el-reporte)
-- [Configurar la entrega por correo](#lift-intelligence-por-correo)
+<p align="center">From workout data to AI-powered training reports</p>
 
-## Del entrenamiento al reporte
+![Hevy sends a webhook to the Cloudflare Worker, which fetches the session through the Hevy API. The Fitness Agent loads your history, compares the session, analyzes it with AI and evaluates your metrics and trends against previous reports. Gmail sends a private link to your Lift Intelligence report.](docs/architecture/diagrams/lift-intelligence.svg)
 
-![Diagrama anterior del flujo entre Hevy, el Worker, el agente, Gmail y el reporte de Lift Intelligence.](docs/architecture/diagrams/lift-intelligence-previous.svg)
+The agent helps you understand how your training is progressing. When you finish a session in Hevy, you get an email with a link to an interactive Lift Intelligence report.
 
-### Propuesta horizontal
+The report compares the session with your history and highlights what matters: personal records, volume changes and stalled exercises. An AI-generated analysis evaluates your training metrics, both for the session and against previous reports, and explains how your progress is evolving.
 
-![De izquierda a derecha, entrenás con Hevy, Cloudflare recupera la sesión, el agente analiza tu rendimiento y Gmail te entrega el enlace a tu reporte en Lift Intelligence.](docs/architecture/diagrams/lift-intelligence.svg)
+## Try the report
 
-Al terminar tu entrenamiento, Hevy avisa al Worker. El Worker le pide a Hevy las métricas de esa sesión. El flujo termina cuando abrís tu reporte. Las líneas punteadas muestran cómo el agente publica el análisis y el Worker sirve la vista privada. [Detalles de arquitectura](docs/architecture/overview.md)
-
-## Qué encontrás en Lift Intelligence
-
-- **Rendimiento por ejercicio.** Compará carga y repeticiones serie por serie con el entrenamiento anterior cuando hay datos comparables.
-- **Trabajo y tendencias.** Explorá series por músculo, volumen, duración y récords verificados con el historial.
-- **Pulso y orden de ejercicios.** Revisá la gráfica de frecuencia cardíaca y la secuencia real cuando hay capturas con los datos correspondientes.
-
-## Probar el reporte
-
-Generá la vista previa de Lift Intelligence con datos sintéticos. Funciona sin credenciales de Hevy ni Gmail. Usá Python 3.12 y Node.js 22.18 o posterior.
+Generate the Lift Intelligence preview with synthetic data. It works without Hevy or Gmail credentials. Use Python 3.12 and Node.js 22.18 or later.
 
 ```sh
 npm ci --prefix frontend
@@ -32,69 +21,69 @@ python3.12 -m venv .venv
 .venv/bin/python -m fitness_agent coach preview
 ```
 
-El comando abre en el navegador la interfaz React del reporte privado con una sesión de muestra.
+The command opens the React interface of the private report in your browser with a sample session.
 
-## Conectar tu cuenta
+## Connect your account
 
-La sincronización básica requiere Python 3.10 o posterior y Hevy Pro. Se ejecuta con la biblioteca estándar de Python.
+Basic sync requires Python 3.10 or later and Hevy Pro. It runs on the Python standard library.
 
-1. Generá una API key en <https://hevy.com/settings?developer>.
-2. Desde la terminal de este proyecto, ejecutá:
+1. Generate an API key at <https://hevy.com/settings?developer>.
+2. From this project's terminal, run:
 
    ```sh
    python3 -m fitness_agent setup
    ```
 
-3. Pegá la clave en el campo oculto. Se valida con Hevy y se guarda en `.env` con permisos `600`, excluido de Git. No la pegues en el chat.
-4. Descargá las rutinas y el historial:
+3. Paste the key into the hidden field. It is validated with Hevy and saved to `.env` with `600` permissions, excluded from Git. Don't paste it into the chat.
+4. Download your routines and history:
 
    ```sh
    python3 -m fitness_agent sync
    ```
 
-También podés configurar `HEVY_API_KEY` en el entorno o copiar `.env.example` a `.env`. La variable de entorno tiene prioridad.
+You can also set `HEVY_API_KEY` in the environment or copy `.env.example` to `.env`. The environment variable takes precedence.
 
-### Resultado
+### Output
 
-La sincronización revisa **B - Lower**, **D - I Am The Shadows** y **E - Redemption (Now or Never)**. El reporte individual admite entrenamientos de cualquier rutina.
+Sync reviews **B - Lower**, **D - I Am The Shadows** and **E - Redemption (Now or Never)**. The per-workout report accepts workouts from any routine.
 
-- `data/snapshot.json`: las tres rutinas completas, las sesiones asociadas de las últimas 12 semanas y el catálogo de los ejercicios usados. Conserva las notas, series, pesos, repeticiones, RPE, descansos y superseries que Hevy entrega.
-- `data/review.md`: resumen de la programación, frecuencia observada, series por músculo principal y campos faltantes de D. Aplica `data/preferences.json` si existe: separa series previstas de las guardadas solo como referencia (omisiones), y señala descansos u orden de D distintos de lo acordado. Compara las dos últimas sesiones de D por ejercicio: cargas en kg y lb, repeticiones a igual carga, series fuera del rango previsto y cambios de condiciones.
+- `data/snapshot.json`: the three full routines, their sessions from the last 12 weeks and the catalog of exercises used. It keeps the notes, sets, weights, reps, RPE, rest times and supersets that Hevy provides.
+- `data/review.md`: a summary of the programming, observed frequency, sets per primary muscle and missing fields in D. It applies `data/preferences.json` if present: it separates planned sets from those kept only as reference (omissions), and flags rest times or ordering in D that differ from what was agreed. It compares the last two D sessions per exercise: loads in kg and lb, reps at equal load, sets outside the planned range and changes in conditions.
 
-Un `preferences.json` inválido detiene `sync` antes de consultar Hevy y conserva la descarga anterior.
+An invalid `preferences.json` stops `sync` before querying Hevy and keeps the previous download.
 
-Los archivos contienen información personal y se excluyen de Git. Cada ejecución reemplaza la descarga anterior. El comando realiza una sincronización manual.
+The files contain personal information and are excluded from Git. Each run replaces the previous download. The command performs a manual sync.
 
-## Entrenamientos nuevos mediante webhook
+## New workouts via webhook
 
-El receptor en **Cloudflare Workers + D1** guarda los entrenamientos nuevos desde que activás la suscripción en Hevy. La sincronización de rutinas e historial se ejecuta por separado en tu equipo. [Despliegue del Worker](cloudflare/README.md)
+The receiver on **Cloudflare Workers + D1** stores new workouts from the moment you enable the subscription in Hevy. Routine and history sync runs separately on your machine. [Worker deployment](cloudflare/README.md)
 
-El Worker guarda el aviso antes de responder con 200, consulta el entrenamiento por ID en segundo plano y recupera pendientes con un cron.
+The Worker stores the notification before responding with 200, fetches the workout by ID in the background and recovers pending ones with a cron.
 
-Para descargar los entrenamientos que recibió el webhook:
+To download the workouts the webhook received:
 
 ```sh
 python3 -m fitness_agent pull
 ```
 
-Lee `READ_API_AUTH` del entorno o de `.env`. Agrega los entrenamientos a `data/cloud-workouts.json` por ID y guarda el cursor en `data/cloud-cursor.json` solo después de escribirlos; si se interrumpe, la siguiente ejecución repite la página sin duplicar. `CLOUD_API_URL` permite usar otro Worker.
+It reads `READ_API_AUTH` from the environment or `.env`. It adds workouts to `data/cloud-workouts.json` by ID and saves the cursor to `data/cloud-cursor.json` only after writing them; if interrupted, the next run repeats the page without duplicating. `CLOUD_API_URL` lets you use a different Worker.
 
-## Reporte por entrenamiento
+## Per-workout report
 
 ```sh
-python3 -m fitness_agent report                 # descarga lo recibido por el webhook y reporta lo nuevo
-python3 -m fitness_agent report --workout <ID>  # un entrenamiento concreto de Hevy, de cualquier rutina
+python3 -m fitness_agent report                 # downloads what the webhook received and reports new workouts
+python3 -m fitness_agent report --workout <ID>  # a specific Hevy workout, from any routine
 ```
 
-Genera `data/reports/<id>.md` y `.json`. Busca la sesión anterior de cada ejercicio en el historial de Hevy, separa los calentamientos, respeta las omisiones y marca las condiciones que invalidan una comparación. Las cifras y los datos faltantes se calculan localmente. Para la versión interactiva, usá [Lift Intelligence](#lift-intelligence-por-correo).
+Generates `data/reports/<id>.md` and `.json`. It finds the previous session of each exercise in your Hevy history, separates warm-ups, respects omissions and flags conditions that invalidate a comparison. Figures and missing data are computed locally. For the interactive version, use [Lift Intelligence](#lift-intelligence-by-email).
 
-Cada reporte guarda la versión del análisis y una huella del entrenamiento: repetir el comando no lo duplica, y se regenera solo si Hevy muestra una edición o cambia la versión. `--force` lo regenera igualmente. Si un entrenamiento recibido ya no está en Hevy, el reporte lo indica.
+Each report stores the analysis version and a fingerprint of the workout: repeating the command doesn't duplicate it, and it's regenerated only if Hevy shows an edit or the version changes. `--force` regenerates it anyway. If a received workout is no longer in Hevy, the report says so.
 
-## Lift Intelligence por correo
+## Lift Intelligence by email
 
-El agente publica el reporte en Cloudflare. El reporte se genera con las métricas calculadas en Python. Gmail envía el enlace firmado al reporte. Si hay una captura de pulso, el informe incluye la gráfica original.
+The agent publishes the report on Cloudflare. The report is built from the metrics computed in Python. Gmail sends the signed link to the report. If there is a heart-rate capture, the report includes the original chart.
 
-Para activar el flujo completo, prepará las [dependencias de la vista previa](#probar-el-reporte) y configurá `READ_API_AUTH`, `CHART_UPLOAD_AUTH`, `GMAIL_CLIENT_ID` y `GMAIL_CLIENT_SECRET` en `.env`. Autorizá Gmail desde la raíz del proyecto. [Variables de ejemplo](.env.example)
+To enable the full flow, set up the [preview dependencies](#try-the-report) and configure `READ_API_AUTH`, `CHART_UPLOAD_AUTH`, `GMAIL_CLIENT_ID` and `GMAIL_CLIENT_SECRET` in `.env`. Authorize Gmail from the project root. [Example variables](.env.example)
 
 ```sh
 .venv/bin/python -m fitness_agent coach gmail-auth
@@ -106,99 +95,99 @@ Para activar el flujo completo, prepará las [dependencias de la vista previa](#
 .venv/bin/python -m fitness_agent coach status
 ```
 
-El comando `preview` sin fixture usa datos sintéticos. Con `--fixture b-lower` lee una captura privada en `data/coach/llm-input-b-lower.json`. `coach run --dry-run` genera HTML local con la misma vista que el enlace firmado. Para conservar pulso de un entrenamiento, ejecutá `heart-rate <ID> --username <usuario>` mientras siga siendo el último del perfil público. Para ese comando, configurá `HEVY_WEB_API_KEY` con el identificador del cliente público de Hevy Web. El orden real de ejercicios requiere marcas de fin de serie. El coach aprovecha las capturas anteriores que ya están en `data/heart-rate/`.
+`preview` without a fixture uses synthetic data. With `--fixture b-lower` it reads a private capture in `data/coach/llm-input-b-lower.json`. `coach run --dry-run` generates local HTML with the same view as the signed link. To keep a workout's heart rate, run `heart-rate <ID> --username <user>` while it is still the latest on the public profile. For that command, set `HEVY_WEB_API_KEY` to Hevy Web's public client identifier. The actual exercise order requires set-completion timestamps. The coach uses previous captures already in `data/heart-rate/`.
 
-Para procesar sesiones pendientes y enviar el reporte, ejecutá `coach run --deterministic` con el entorno virtual. `data/coach/<id>.json` registra el contexto y el estado de entrega. `analyzed` permite reintentar un fallo confirmado. `sent`, `sending` y `uncertain` evitan otro envío automático. Las credenciales y las sesiones OAuth quedan en `.env`, excluido de Git. El comando `coach gmail-auth` guarda la sesión y el coach actualiza los tokens al renovarlos. Para importar un token autorizado con `gmail.send`, usá `coach config --gmail-token-file <ruta>`.
+To process pending sessions and send the report, run `coach run --deterministic` with the virtual environment. `data/coach/<id>.json` records the context and delivery state. `analyzed` allows retrying a confirmed failure. `sent`, `sending` and `uncertain` prevent another automatic send. Credentials and OAuth sessions stay in `.env`, excluded from Git. `coach gmail-auth` saves the session and the coach updates the tokens when they are refreshed. To import a token authorized with `gmail.send`, use `coach config --gmail-token-file <path>`.
 
-## Cambiar una rutina con respaldo
+## Change a routine with a backup
 
 ```sh
 python3 -m fitness_agent routine export "D - I Am The Shadows"
-# editar data/routines/<id>.json
-python3 -m fitness_agent routine apply data/routines/<id>.json            # simulación: muestra diferencias
-python3 -m fitness_agent routine apply data/routines/<id>.json --confirm  # aplica en Hevy
+# edit data/routines/<id>.json
+python3 -m fitness_agent routine apply data/routines/<id>.json            # dry run: shows differences
+python3 -m fitness_agent routine apply data/routines/<id>.json --confirm  # applies in Hevy
 ```
 
-`apply` valida el archivo y comprueba que la rutina siga en la versión exportada; terminar un entrenamiento también la actualiza, así que conviene exportar justo antes de editar. Con `--confirm` guarda el estado anterior en `data/changes/`, escribe con `PUT /v1/routines/{id}` y vuelve a leer la rutina para verificar el resultado. Es la única escritura del proyecto.
+`apply` validates the file and checks that the routine is still at the exported version; finishing a workout also updates it, so export right before editing. With `--confirm` it saves the previous state to `data/changes/`, writes with `PUT /v1/routines/{id}` and reads the routine back to verify the result. It is the project's only write.
 
-## Espacio del gimnasio (3D)
+## Gym space (3D)
 
-Instalá las dependencias de frontend con `npm ci --prefix frontend` antes de abrir el editor.
+Install the frontend dependencies with `npm ci --prefix frontend` before opening the editor.
 
 ```sh
-python3 -m fitness_agent gym space   # abre el plano 3D en el navegador para ubicar las máquinas
+python3 -m fitness_agent gym space   # opens the 3D floor plan in the browser to place machines
 ```
 
-Abre en `127.0.0.1` una página para ubicar las máquinas sobre el plano del gimnasio. La lista ofrece todas las máquinas del catálogo de Hevy agrupadas por máquina física (40 modelos: prensa, polea, pec deck, jalón, Smith, mancuernas…), cada una con su modelo 3D y los ejercicios de Hevy que se hacen en ella. Al agregar una máquina se arrastra sobre el piso, se gira con `R` y se elige qué ejercicios admite. Las estaciones de tus rutinas que aún no están en el plano aparecen aparte, y al ubicarlas se unen las que usan la misma máquina. Guarda en `data/gyms.json` con validación, un respaldo por sesión en `data/changes/` y rechazo si el archivo cambió fuera de la página.
+Opens a page on `127.0.0.1` to place machines on the gym floor plan. The list offers every machine in the Hevy catalog grouped by physical machine (40 models: leg press, cable, pec deck, lat pulldown, Smith, dumbbells…), each with its 3D model and the Hevy exercises done on it. When you add a machine you drag it across the floor, rotate it with `R` and choose which exercises it supports. Stations from your routines that aren't on the plan yet appear separately, and placing them merges those that use the same machine. It saves to `data/gyms.json` with validation, one backup per session in `data/changes/` and a rejection if the file changed outside the page.
 
-El modo **Plano: salas y puertas** se usa como un juego de pintar, sin dibujar líneas ni vértices:
+**Plan: rooms and doors** mode works like a painting game, without drawing lines or vertices:
 
-1. **Salas:** en el panel se elige una sala o se crea con **+ Nueva sala** (peso libre, cardio, vestuario…) y se le escribe el nombre.
-2. **Pintar:** con 🖌️ Pintar o ▭ Rectángulo se pintan sus casillas sobre la cuadrícula; cada casilla es 1 m × 1 m. Con 🧽 Borrar se quitan las casillas que no son del gimnasio, así un local en L u otra forma queda con su contorno real. **Tamaño del terreno** fija el rectángulo donde se pinta.
-3. **Puertas:** con 🚪 Puertas se toca la pared (línea oscura) entre dos salas para abrir o cerrar una puerta de 1 m; tocando la pared de al lado se hace más ancha.
+1. **Rooms:** in the panel, pick a room or create one with **+ New room** (free weights, cardio, locker room…) and type its name.
+2. **Paint:** with 🖌️ Paint or ▭ Rectangle you paint its cells on the grid; each cell is 1 m × 1 m. With 🧽 Erase you remove cells that aren't part of the gym, so an L-shaped or other irregular space keeps its real outline. **Lot size** sets the rectangle you paint in.
+3. **Doors:** with 🚪 Doors, tap the wall (dark line) between two rooms to open or close a 1 m door; tapping the wall next to it makes it wider.
 
-Las paredes aparecen solas entre salas distintas. Una sala sin la casilla **Paredes** es solo una zona marcada dentro de un salón abierto y se camina libre hacia sus vecinas. ⌘/Ctrl+Z deshace y ⇧⌘/Ctrl+Shift+Z rehace.
+Walls appear automatically between different rooms. A room without the **Walls** checkbox is just a marked zone inside an open hall, and you can walk freely to its neighbors. ⌘/Ctrl+Z undoes and ⇧⌘/Ctrl+Shift+Z redoes.
 
-Del plano pintado (`layout.grid`) sale lo que usan el grafo y `gym path`: el contorno, una sección por sala y las paredes entre salas con sus puertas. Cada máquina muestra su sección, y las que quedan fuera del contorno o encima de un muro se marcan para revisar. Si el plano todavía no sirve (partes separadas, o dos partes que se tocan solo por una esquina), la página dice qué corregir y no lo guarda.
+The painted plan (`layout.grid`) produces what the graph and `gym path` use: the outline, one section per room and the walls between rooms with their doors. Each machine shows its section, and those outside the outline or on top of a wall are flagged for review. If the plan isn't usable yet (separate parts, or two parts touching only at a corner), the page says what to fix and doesn't save it.
 
-Hevy no ofrece modelos 3D: los modelos se dibujan con three.js a partir de la clasificación de `fitness_agent/machines.py`. Three.js se compila localmente con el frontend. El plano y el inventario se sirven en loopback. El catálogo se descarga la primera vez en `data/exercise-catalog.json` y se actualiza con `gym catalog`.
+Hevy doesn't offer 3D models: the models are drawn with three.js from the classification in `fitness_agent/machines.py`. Three.js is compiled locally with the frontend. The plan and inventory are served on loopback. The catalog is downloaded the first time to `data/exercise-catalog.json` and updated with `gym catalog`.
 
-## Grafo de cercanía
+## Proximity graph
 
 ```sh
-python3 -m fitness_agent gym graph   # distancias entre máquinas ubicadas y orden propuesto por rutina
+python3 -m fitness_agent gym graph   # distances between placed machines and proposed order per routine
 ```
 
-Es una función aparte del espacio 3D. Con las posiciones guardadas, une las estaciones a 6 m o menos caminando (`settings.near_meters` de cada gimnasio). Si el gimnasio tiene forma dibujada, la distancia es el camino más corto dentro del contorno, rodeando paredes y pasando por las puertas (`fitness_agent/layout.py`); sin forma, es la línea recta. Las máquinas fuera del contorno no entran en el grafo, dos salas sin puerta entre sí quedan desconectadas y el informe lista qué máquinas hay en cada sección. Informa los grupos cercanos y calcula los metros recorridos por B, D y E. Para B y E propone un orden que adelanta las máquinas más ocupadas y reduce el recorrido sin alejarse del orden actual. D conserva el orden acordado. La ocupación habitual se anota por estación en `busy` (0 a 3). El detalle queda en `data/gym-graph.json`; las propuestas no cambian Hevy.
+It's a separate feature from the 3D space. Using the saved positions, it connects stations within 6 m walking distance (`settings.near_meters` for each gym). If the gym has a drawn shape, the distance is the shortest path inside the outline, going around walls and through doors (`fitness_agent/layout.py`); without a shape, it's a straight line. Machines outside the outline aren't included in the graph, two rooms without a door between them stay disconnected, and the report lists which machines are in each section. It reports nearby groups and computes the meters walked for B, D and E. For B and E it proposes an order that moves the busiest machines earlier and shortens the route without straying from the current order. D keeps the agreed order. Typical occupancy is noted per station in `busy` (0 to 3). Details go to `data/gym-graph.json`; the proposals don't change Hevy.
 
-## Recorrido 3D
+## 3D route
 
 ```sh
-python3 -m fitness_agent gym path   # abre en el navegador el recorrido de cada rutina sobre las máquinas
+python3 -m fitness_agent gym path   # opens each routine's route over the machines in the browser
 ```
 
-Es otra página, separada de `gym space` y de solo lectura (puerto 8766 por defecto, así pueden estar abiertas a la vez). Muestra las máquinas ubicadas con sus modelos 3D, el grafo de cercanía en el piso y, por rutina, el camino como arcos luminosos numerados del primer al último ejercicio. El anillo de cada máquina indica su ocupación habitual.
+It's another page, separate from `gym space` and read-only (port 8766 by default, so both can be open at once). It shows the placed machines with their 3D models, the proximity graph on the floor and, per routine, the route as numbered glowing arcs from the first to the last exercise. The ring around each machine shows its typical occupancy.
 
-Estar al lado no es estar cerca: con la forma dibujada, cada tramo de la rutina y cada unión del grafo siguen el camino caminando por las puertas en vez de atravesar paredes. Las máquinas pegadas a ambos lados de una pared se unen con guiones rojos y se listan en **Al lado, pero separadas por pared**, con los metros en línea recta y caminando (o «sin camino» si no hay puerta). No cuentan como cercanas ni para el orden propuesto. Sin forma dibujada, la página avisa que las distancias son en línea recta y no saben de paredes.
+Being next to each other isn't being close: with a drawn shape, each leg of the routine and each graph edge follows the walking path through doors instead of crossing walls. Machines on both sides of a wall are joined with red dashes and listed under **Next to each other, but separated by a wall**, with straight-line and walking meters (or "no path" if there's no door). They don't count as close or for the proposed order. Without a drawn shape, the page warns that distances are straight-line and don't know about walls.
 
-- **Actual / Propuesta / Comparar:** el orden de la rutina, el que propone `gym graph` o ambos superpuestos, con los metros de cada uno y en qué lugar estaba antes cada ejercicio.
-- **Recorrer:** una luz va de máquina en máquina con la cámara siguiéndola; las flechas avanzan paso a paso y un clic en un paso o en una máquina la enfoca.
-- **Recargar:** vuelve a leer `data/gyms.json` después de guardar cambios en `gym space`.
+- **Current / Proposed / Compare:** the routine's order, the one `gym graph` proposes or both overlaid, with the meters for each and where each exercise was before.
+- **Walk through:** a light moves from machine to machine with the camera following it; the arrows step forward and clicking a step or a machine focuses it.
+- **Reload:** re-reads `data/gyms.json` after saving changes in `gym space`.
 
-Los cálculos son los de `gym graph`; la página no guarda nada. `#routine=e&mode=compare&view=top` en la URL abre directamente una rutina, un modo y la vista superior.
+The calculations are those of `gym graph`; the page saves nothing. `#routine=e&mode=compare&view=top` in the URL opens a routine, a mode and the top view directly.
 
-`gym init` crea `data/gyms.json` desde las rutinas y `gym check` lo valida y cuenta los cambios de zona.
+`gym init` creates `data/gyms.json` from the routines and `gym check` validates it and counts zone changes.
 
-## Otra ventana de historial
+## A different history window
 
-Para descargar otra cantidad de semanas con `sync`:
+To download a different number of weeks with `sync`:
 
 ```sh
 python3 -m fitness_agent sync --weeks 8
 ```
 
-La descarga consulta todas las páginas del historial para filtrar por fecha sin depender del orden del servidor. Solo guarda las sesiones de las rutinas seleccionadas dentro de la ventana.
+The download queries every page of the history to filter by date without relying on the server's order. It only saves sessions of the selected routines within the window.
 
-## Criterios de revisión
+## Review criteria
 
-La selección de rutinas exige el nombre completo; tolera mayúsculas, espacios, variantes de guiones y adornos emoji. Si falta alguna o hay nombres duplicados, informa el problema antes de generar archivos. Se puede ajustar la lista `ACTIVE_ROUTINES` en `fitness_agent/hevy.py` si cambian los nombres.
+Routine selection requires the full name; it tolerates case, spaces, dash variants and emoji decorations. If one is missing or names are duplicated, it reports the problem before generating files. You can adjust the `ACTIVE_ROUTINES` list in `fitness_agent/hevy.py` if the names change.
 
-Las sesiones se vinculan por `routine_id`. Cuando falta ese campo, se acepta el título exacto como asociación provisional y se marca para revisión. Estas asociaciones por título no se incluyen en el volumen por músculo. Los calentamientos se excluyen del conteo de trabajo. Las series se atribuyen solo al músculo principal de Hevy; no se estima trabajo indirecto ni se comparan como equivalentes distintos tipos de series.
+Sessions are linked by `routine_id`. When that field is missing, the exact title is accepted as a provisional link and flagged for review. These title-based links aren't included in volume per muscle. Warm-ups are excluded from the working count. Sets are attributed only to Hevy's primary muscle; indirect work isn't estimated and different set types aren't compared as equivalent.
 
-El informe es descriptivo: no diagnostica estancamiento, no inventa cargas y no genera automáticamente una rutina mejorada por IA. Para una propuesta personalizada de D se revisan los datos descargados y se completan días disponibles, orden semanal, tiempo por sesión, equipo y limitaciones.
+The review is descriptive: it doesn't diagnose plateaus, invent loads or automatically generate an AI-improved routine. For a personalized proposal for D, the downloaded data is reviewed and available days, weekly order, time per session, equipment and limitations are filled in.
 
-El cliente Python hace consultas `GET` y una única escritura, `routine apply --confirm`, con verificación de versión, respaldo y relectura. La API key también puede permitir cambios en Hevy: mantenela local y privada. Documentación oficial: <https://api.hevyapp.com/docs/>.
+The Python client makes `GET` requests and a single write, `routine apply --confirm`, with version checking, backup and read-back. The API key may also allow changes in Hevy: keep it local and private. Official documentation: <https://api.hevyapp.com/docs/>.
 
-## Documentación
+## Documentation
 
-- [Arquitectura](docs/architecture/overview.md) y [secuencia del webhook](docs/architecture/diagrams/workout-ingestion.svg).
-- [Integración con Hevy](docs/integrations/hevy.md) y [API del Worker y del gimnasio](docs/integrations/worker.md).
-- [Operación y diagnóstico](docs/operations/runbook.md), [frontend](frontend/README.md) y [diseño del reporte](DESIGN.md).
-- [Índice de documentación](docs/README.md), [preferencias de entrenamiento](docs/business/training-preferences.md) y [pendientes](docs/backlog.md).
+- [Architecture](docs/architecture/overview.md) and [webhook sequence](docs/architecture/diagrams/workout-ingestion.svg).
+- [Hevy integration](docs/integrations/hevy.md) and [Worker and gym API](docs/integrations/worker.md).
+- [Operations and troubleshooting](docs/operations/runbook.md), [frontend](frontend/README.md) and [report design](DESIGN.md).
+- [Documentation index](docs/README.md), [training preferences](docs/business/training-preferences.md) and [backlog](docs/backlog.md).
 
-## Verificación
+## Verification
 
-Usá Node.js 22.18 o posterior para compilar y probar el frontend y el Worker.
+Use Node.js 22.18 or later to build and test the frontend and the Worker.
 
 ```sh
 npm ci --prefix frontend
@@ -211,4 +200,4 @@ npm --prefix cloudflare run typecheck
 npm --prefix frontend run build:report
 ```
 
-Las pruebas cubren paginación, autenticación sin exposición de claves, reintentos, selección de rutinas, fechas, asociaciones ambiguas, exclusión de calentamientos, preferencias, descarga desde Cloudflare, reportes, cambios de rutina, agente analista (grafo, validación, reintentos, idempotencia del correo y HTML), inventario, clasificación de máquinas, espacio 3D y grafo de cercanía, con respuestas simuladas. Para verificar acceso real a tu cuenta hace falta configurar la credencial.
+The tests cover pagination, authentication without exposing keys, retries, routine selection, dates, ambiguous links, warm-up exclusion, preferences, Cloudflare download, reports, routine changes, the analyst agent (graph, validation, retries, email idempotency and HTML), inventory, machine classification, 3D space and the proximity graph, using mocked responses. To verify real access to your account you need to configure the credential.

@@ -2,7 +2,7 @@
 
 ## Entrenamientos y reportes
 
-![Flujo entre Hevy, Cloudflare, el agente y el reporte](diagrams/lift-intelligence.svg)
+![Flujo entre Hevy, Cloudflare, el agente y el reporte](diagrams/lift-intelligence-previous.svg)
 
 1. Hevy envía el `workoutId` por webhook. El Worker guarda el evento en D1 antes de confirmar, consulta `GET /v1/workouts/{workoutId}` en la API oficial de Hevy y guarda la sesión. Un cron recupera pendientes y reservas vencidas. [Flujo de recepción](diagrams/workout-ingestion.svg)
 2. En el diseño objetivo, el agente consume las sesiones del Worker. El catálogo y el entorno de ejecución quedan por definir. El agente genera el reporte con las métricas calculadas en Python.
