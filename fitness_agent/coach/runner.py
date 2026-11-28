@@ -11,7 +11,7 @@ from .. import cloud, store
 from ..workout import key
 from ..hevy import HevyClient, HevyError
 from ..review import load_preferences, timestamp
-from . import gmail, graph, metrics, presentation, web_report
+from . import gmail, graph, memory, metrics, presentation, web_report
 from .chatgpt import ChatGPTSession
 from .gmail import GmailAmbiguous, GmailUnavailable
 from .private import CoachError, save_settings, settings
@@ -225,7 +225,7 @@ class Runner:
             wid = workout["id"]
             entry = self.ledger(wid)
             try:
-                context = metrics.build(workout, **source)
+                context = memory.attach(metrics.build(workout, **source), self.db, workout.get("routine_id"))
                 self.log(f"Analizando {workout.get('title')} ({wid[:8]})…")
 
                 state = graph.run(context, analyze)
