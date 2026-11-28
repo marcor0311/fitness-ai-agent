@@ -21,6 +21,7 @@
   <rect x="1" y="1" width="1158" height="592" rx="22" fill="#f8fbff" stroke="#bdcce0" stroke-width="2"/>
 
   <g aria-hidden="true">
+    <path class="edge" d="M551 73H430"/>
     <path class="edge" d="M78 113v81"/>
     <path class="edge" d="M391 198v-81"/>
     <path class="edge" d="M424 252h273"/>
@@ -28,6 +29,7 @@
     <path class="edge" d="M216 360v111"/>
     <path class="edge" d="M780 360v46q0 10-10 10H679q-10 0-10 10v45"/>
     <path class="edge" d="M548 515H428"/>
+    <path class="edge" d="M238 559v17h713q12 0 12-12v-9"/>
   </g>
 
   <text class="edge-label" x="94" y="149">Aviso de sesión</text>
@@ -40,7 +42,6 @@
   <text class="edge-label" x="683" y="445">Envía el correo</text>
   <text class="edge-label" x="488" y="501" text-anchor="middle">Abrís el enlace</text>
 
-  <text class="edge-label" x="53" y="23">1. Entrenás y registrás la sesión</text>
   <rect class="surface" x="53" y="33" width="371" height="80" rx="15"/>
   <g class="icon" transform="translate(75 57)">
     <rect x="5" width="18" height="30" rx="4"/>
@@ -73,7 +74,6 @@
   <text x="726" y="286" fill="#e1eeff" font-size="18">Calcula las métricas del entrenamiento.</text>
   <text x="726" y="324" fill="#a9d3ff" font-size="17" font-weight="600">Python + LangGraph</text>
 
-  <text class="edge-label" x="230" y="457">2. Revisás tu reporte</text>
   <rect class="surface" x="53" y="475" width="371" height="84" rx="15"/>
   <rect x="73" y="497" width="34" height="34" rx="9" fill="#e5f1ff"/>
   <g class="icon" transform="translate(79 503)">
@@ -91,4 +91,19 @@
   <text class="small-title" x="611" y="511">Gmail</text>
   <text class="node-detail" x="611" y="537">Recibís el enlace privado</text>
 
+  <rect x="551" y="33" width="301" height="80" rx="15" fill="#e5f1ff" stroke="#92b6e0"/>
+  <g class="icon" transform="translate(571 48)">
+    <circle cx="21" cy="14" r="5"/>
+    <path d="M10 10v7l7 7h8l7-7v-7M21 24v10m0 0-8 12m8-12 8 12M2 9h37M5 4v10M36 4v10M9 2v14M32 2v14"/>
+  </g>
+  <text class="small-title" x="625" y="69">Entrenás</text>
+  <text class="node-detail" x="625" y="93">Guardás la sesión en Hevy</text>
+
+  <rect x="828" y="475" width="279" height="80" rx="15" fill="#e5f1ff" stroke="#92b6e0"/>
+  <g class="icon" transform="translate(845 494)">
+    <circle cx="10" cy="8" r="5"/>
+    <path d="M2 36v-9a8 8 0 0 1 16 0v9M18 28h9m-7 7h21M26 9h18v15H26zM31 18l4-4 3 2 3-4"/>
+  </g>
+  <text class="small-title" x="900" y="510">Revisás tu reporte</text>
+  <text class="node-detail" x="900" y="535">En el navegador</text>
 </svg>
