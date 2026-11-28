@@ -14,7 +14,7 @@ const workout = (title = "D - test") => ({ id: ID, title, exercises: [] });
 // Actual SQLite queries, with the small async adapter supplied by D1 in production.
 function fixture() {
   const sql = new DatabaseSync(":memory:");
-  for (const migration of ["0001_webhooks.sql", "0002_charts.sql", "0003_workout_reports.sql"]) {
+  for (const migration of ["0001_webhooks.sql", "0002_charts.sql", "0003_workout_reports.sql", "0004_cloud_state.sql"]) {
     sql.exec(readFileSync(new URL(`../migrations/${migration}`, import.meta.url), "utf8"));
   }
   function statement(query, args = []) {
@@ -48,12 +48,12 @@ function fixture() {
   const read = (cursor = "0", auth = READ) => worker.fetch(new Request(`https://test/api/workouts?cursor=${cursor}`, {
     headers: { Authorization: auth },
   }), env, ctx);
-  const upload = (html = "<!doctype html><p>pulso</p>", { auth = CHARTS, id = ID, type = "text/html; charset=utf-8" } = {}) =>
-    worker.fetch(new Request(`https://test/api/charts/${id}`, {
-      method: "PUT", headers: { Authorization: auth, "Content-Type": type }, body: html,
-    }), env, ctx);
+  const put = (path, body, { auth = CHARTS, method = "PUT" } = {}) => worker.fetch(new Request(`https://test${path}`, {
+    method, headers: { Authorization: auth, "Content-Type": "application/json" },
+    body: method === "GET" ? undefined : JSON.stringify(body),
+  }), env, ctx);
   const view = path => worker.fetch(new Request(`https://test${path}`), env, ctx);
-  return { sql, env, ctx, pending, send, read, upload, view };
+  return { sql, env, ctx, pending, send, read, put, view };
 }
 
 test("acknowledges durable storage without waiting for Hevy; then saves the workout", async t => {
@@ -159,6 +159,17 @@ test("pagination handles same-time arrivals and rejects invalid cursors", async 
   assert.equal((await f.read("invalid")).status, 400);
 });
 
+test("a Hevy rate limit waits a full five-minute window before retrying", async () => {
+  const f = fixture();
+  f.sql.prepare("INSERT INTO webhook_events(workout_id, received_at) VALUES(?,1)").run(ID);
+  const before = Math.floor(Date.now() / 1000);
+  await processWorkout(f.env, ID, async () => new Response(null, { status: 429 }));
+  const event = f.sql.prepare("SELECT status, last_error, next_attempt_at FROM webhook_events").get();
+  assert.equal(event.status, "pending");
+  assert.equal(event.last_error, "hevy_http_429");
+  assert.ok(event.next_attempt_at >= before + 300);
+});
+
 test("an unexpected Hevy workout is not stored", async () => {
   const f = fixture();
   f.sql.prepare("INSERT INTO webhook_events(workout_id, received_at) VALUES(?,1)").run(ID);
@@ -183,67 +194,16 @@ test("Hevy redirects remain pending without following the redirect or forwarding
   assert.equal(f.sql.prepare("SELECT count(*) AS n FROM workouts").get().n, 0);
 });
 
-test("charts: upload returns a private link that serves the page with restrictive headers", async () => {
-  const f = fixture();
-  const response = await f.upload("<!doctype html><title>B</title><script>1</script>");
-  assert.equal(response.status, 200);
-  const { url } = await response.json();
-  assert.match(url, /^https:\/\/test\/hr\/[A-Za-z0-9_-]{43}$/);
-  const page = await f.view(new URL(url).pathname);
-  assert.equal(page.status, 200);
-  assert.equal(await page.text(), "<!doctype html><title>B</title><script>1</script>");
-  assert.equal(page.headers.get("Content-Type"), "text/html; charset=utf-8");
-  assert.equal(page.headers.get("Cache-Control"), "private, no-store");
-  assert.match(page.headers.get("X-Robots-Tag"), /noindex/);
-  assert.equal(page.headers.get("Referrer-Policy"), "no-referrer");
-  assert.match(page.headers.get("Content-Security-Policy"), /default-src 'none'/);
-  assert.match(page.headers.get("Content-Security-Policy"), /frame-ancestors 'none'/);
-});
-
-test("charts: re-uploading a workout keeps its link and replaces the page", async () => {
-  const f = fixture();
-  const first = (await (await f.upload("<p>v1</p>")).json()).url;
-  const second = (await (await f.upload("<p>v2</p>", { id: ID.toUpperCase() })).json()).url;
-  assert.equal(second, first);
-  assert.equal(await (await f.view(new URL(first).pathname)).text(), "<p>v2</p>");
-  assert.equal(f.sql.prepare("SELECT COUNT(*) AS n FROM charts").get().n, 1);
-});
-
-test("charts: upload is authenticated and validated", async () => {
-  const f = fixture();
-  assert.equal((await f.upload("<p>x</p>", { auth: READ })).status, 401);
-  assert.equal((await f.upload("<p>x</p>", { auth: AUTH })).status, 401);
-  assert.equal((await f.upload("<p>x</p>", { id: "not-a-uuid" })).status, 400);
-  assert.equal((await f.upload("<p>x</p>", { type: "application/json" })).status, 415);
-  assert.equal((await f.upload("   ")).status, 400);
-  assert.equal((await f.upload("x".repeat(512 * 1024 + 1))).status, 413);
-  const get = await worker.fetch(new Request(`https://test/api/charts/${ID}`), f.env, f.ctx);
-  assert.equal(get.status, 405);
-  delete f.env.CHART_UPLOAD_AUTH;
-  assert.equal((await f.upload()).status, 503);
-  assert.equal(f.sql.prepare("SELECT COUNT(*) AS n FROM charts").get().n, 0);
-});
-
-test("charts: unknown or malformed links are 404 and only GET is allowed", async () => {
-  const f = fixture();
-  assert.equal((await f.view("/hr/" + "a".repeat(43))).status, 404);
-  assert.equal((await f.view("/hr/short")).status, 404);
-  assert.equal((await f.view("/hr/" + "a".repeat(43) + "/x")).status, 404);
-  const post = await worker.fetch(new Request("https://test/hr/" + "a".repeat(43), { method: "POST" }), f.env, f.ctx);
-  assert.equal(post.status, 405);
-});
-
 test("reports: private signed session, stored DTO, and byte-identical chart", async t => {
   const f = fixture();
   f.env.REPORT_SIGNING_KEY = "independent-signing-key-for-private-report-tests";
   f.env.REPORT_ASSETS = { fetch: async () => new Response("<html>Report shell</html>") };
   const report = JSON.parse(readFileSync(new URL("../../frontend/src/fixture.json", import.meta.url), "utf8"));
   const chart = "<!doctype html><body>Original chart response</body>";
-  await f.upload(chart);
   const request = (path, options) => worker.fetch(new Request(`https://test${path}`, options), f.env, f.ctx);
   const write = (report, auth = CHARTS) => request(`/api/reports/${ID}`, {
     method: "PUT", headers: { Authorization: auth, "Content-Type": "application/json" },
-    body: JSON.stringify({ report, chart: null }),
+    body: JSON.stringify({ report, chart }),
   });
   const exchange = (token, origin = "https://test") => request("/report/session", {
     method: "POST", headers: { Origin: origin, "Content-Type": "application/json" },
@@ -310,4 +270,80 @@ test("reports: private signed session, stored DTO, and byte-identical chart", as
   t.mock.method(Date, "now", () => (Number(token.split(".")[1]) + 1) * 1000);
   assert.equal((await exchange(token)).status, 404);
   assert.equal((await request(path + "/chart", { headers: { Cookie: cookie } })).status, 404);
+});
+
+const DAY = 24 * 60 * 60;
+
+test("ack deletes only workouts up to the saved cursor and needs the read credential", async () => {
+  const f = fixture();
+  for (let i = 0; i < 3; i++) {
+    f.sql.prepare("INSERT INTO workouts(id, payload_json, stored_at) VALUES(?,?,1)").run(`w${i}`, JSON.stringify({ id: `w${i}` }));
+  }
+  const ack = (cursor, auth = READ) => worker.fetch(new Request("https://test/api/workouts/ack", {
+    method: "POST", headers: { Authorization: auth, "Content-Type": "application/json" }, body: JSON.stringify({ cursor }),
+  }), f.env, f.ctx);
+  assert.equal((await ack("2", AUTH)).status, 401);
+  assert.equal((await ack("x")).status, 400);
+  assert.deepEqual(await (await ack("2")).json(), { deleted: 2 });
+  assert.deepEqual(f.sql.prepare("SELECT id FROM workouts").all().map(r => r.id), ["w2"]);
+  // The cursor keeps advancing: sequences are never reused after a delete.
+  const page = await (await f.read("2")).json();
+  assert.deepEqual(page.workouts.map(w => w.id), ["w2"]);
+});
+
+test("deliveries never go back to a retryable state once sent or uncertain", async () => {
+  const f = fixture();
+  const path = `/api/deliveries/${ID}`;
+  assert.equal((await f.put(path, { status: "sending" }, { auth: READ })).status, 401);
+  assert.equal((await f.put(path, { status: "lost" })).status, 400);
+  assert.deepEqual(await (await f.put(path, null, { method: "GET" })).json(), { delivery: null });
+  await f.put(path, { status: "sending" });
+  await f.put(path, { status: "sent", gmail_message_id: "m1" });
+  assert.deepEqual(await (await f.put(path, { status: "analyzed" })).json(), { delivery: { status: "sent" } });
+  const { delivery } = await (await f.put(path, null, { method: "GET" })).json();
+  assert.equal(delivery.status, "sent");
+  assert.equal(delivery.gmail_message_id, "m1");
+});
+
+test("summaries, catalog and routine baselines are stored; an older session cannot replace a baseline", async () => {
+  const f = fixture();
+  const summary = { workout_id: ID, routine_id: "r-b", start_time: "2026-11-23T10:00:00Z",
+    summary: { duration: 2500, volume: 13026, reps: 111, muscles: { quadriceps: 3 } } };
+  assert.equal((await f.put("/api/summaries", { summaries: [summary] }, { auth: READ })).status, 401);
+  assert.equal((await f.put("/api/summaries", { summaries: [{ ...summary, workout_id: "x" }] })).status, 400);
+  assert.deepEqual(await (await f.put("/api/summaries", { summaries: [summary, summary] })).json(), { stored: 2 });
+  assert.equal(f.sql.prepare("SELECT count(*) AS n FROM workout_summaries").get().n, 1);
+  assert.equal((await f.put("/api/exercise-templates", { templates: [{ id: "ABC123", title: "Curl" }] })).status, 200);
+  const newer = { id: ID, routine_id: "r-b", start_time: "2026-11-23T10:00:00Z", exercises: [] };
+  const older = { ...newer, id: "00000000-0000-4000-8000-000000000000", start_time: "2026-11-01T10:00:00Z" };
+  assert.equal((await f.put("/api/baselines/r-b", { workout: { ...newer, routine_id: "other" } })).status, 400);
+  assert.equal((await f.put("/api/baselines/r-b", { workout: newer, order: { a: 1 } })).status, 200);
+  assert.equal((await f.put("/api/baselines/r-b", { workout: older })).status, 200);
+  assert.equal(f.sql.prepare("SELECT workout_id FROM routine_baselines").get().workout_id, ID);
+  assert.equal((await worker.fetch(new Request("https://test/api/summaries", {
+    method: "PUT", headers: { Authorization: CHARTS, "Content-Type": "application/json" }, body: "{",
+  }), f.env, f.ctx)).status, 400);
+});
+
+test("cron removes reports past the link lifetime and old processed events", async t => {
+  const f = fixture();
+  const now = Math.floor(Date.now() / 1000);
+  t.mock.method(globalThis, "fetch", async () => { throw new Error("no pending work expected"); });
+  f.sql.prepare("INSERT INTO workout_reports VALUES('old','primary','{}',NULL,?)").run(now - 31 * DAY);
+  f.sql.prepare("INSERT INTO workout_reports VALUES('new','primary','{}',NULL,?)").run(now - DAY);
+  f.sql.prepare("INSERT INTO webhook_events(workout_id, received_at, status) VALUES('a',?, 'processed')").run(now - 8 * DAY);
+  f.sql.prepare("INSERT INTO webhook_events(workout_id, received_at, status, processed_at) VALUES('late',?, 'processed', ?)")
+    .run(now - 30 * DAY, now - DAY);
+  f.sql.prepare("INSERT INTO webhook_events(workout_id, received_at, status) VALUES('b',?, 'processed')").run(now - DAY);
+  f.sql.prepare("INSERT INTO webhook_events(workout_id, received_at, status, next_attempt_at) VALUES('c',?, 'pending', ?)")
+    .run(now - 8 * DAY, now + DAY);
+  await worker.scheduled({}, f.env);
+  assert.deepEqual(f.sql.prepare("SELECT workout_id FROM workout_reports").all().map(r => r.workout_id), ["new"]);
+  assert.deepEqual(f.sql.prepare("SELECT workout_id FROM webhook_events ORDER BY workout_id").all().map(r => r.workout_id), ["b", "c", "late"]);
+});
+
+test("the standalone chart routes are retired", async () => {
+  const f = fixture();
+  assert.equal((await f.view("/hr/" + "a".repeat(43))).status, 404);
+  assert.equal((await f.put(`/api/charts/${ID}`, {})).status, 404);
 });

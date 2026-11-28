@@ -1,10 +1,14 @@
 """LaunchAgent de macOS: ejecuta `coach run` al iniciar sesión, al despertar y cada 5 minutos.
 
+Hevy pide no sincronizar en punto, cuando se disparan las tareas de todos: cada instalación elige un
+desfase aleatorio de 1 a 4 minutos, así nunca corre en :00 ni en los múltiplos de 5.
+
 Si la Mac estuvo apagada o sin red, la siguiente ejecución recupera lo que el Worker guardó mientras tanto.
 """
 
 from pathlib import Path
 import plistlib
+import random
 import subprocess
 import sys
 
@@ -15,7 +19,12 @@ def plist_path():
     return Path.home() / "Library" / "LaunchAgents" / f"{LABEL}.plist"
 
 
-def install(root, interval=300):
+def schedule(rng=random):
+    offset = rng.randint(1, 4)
+    return [{"Minute": minute} for minute in range(offset, 60, 5)]
+
+
+def install(root):
     log = root / "data" / "coach" / "launchd.log"
     log.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     config = {
@@ -23,7 +32,7 @@ def install(root, interval=300):
         "ProgramArguments": [sys.executable, "-m", "fitness_agent", "coach", "run"],
         "WorkingDirectory": str(root),
         "RunAtLoad": True,
-        "StartInterval": interval,
+        "StartCalendarInterval": schedule(),
         "ProcessType": "Background",
         "StandardOutPath": str(log),
         "StandardErrorPath": str(log),

@@ -1,7 +1,7 @@
 import { authorized, clock, errorStatus, json, limitedBody, UUID } from "./http.ts";
 import type { Env, ExecutionContext } from "./types.ts";
 
-async function smallJson(request: Request): Promise<{ workoutId?: unknown }> {
+async function smallJson(request: Request): Promise<{ workoutId?: unknown; cursor?: unknown }> {
   if (!request.headers.get("Content-Type")?.toLowerCase().startsWith("application/json")) {
     throw { status: 415 };
   }
@@ -44,12 +44,15 @@ export async function processWorkout(env: Env, workoutId: string, hevyFetch = fe
           SELECT 1 FROM webhook_events WHERE workout_id = ? AND lease_token = ? AND status = 'processing'
         ) ON CONFLICT(id) DO UPDATE SET payload_json = excluded.payload_json, stored_at = excluded.stored_at
       `).bind(workoutId, JSON.stringify(workout), clock(), workoutId, token),
-      env.DB.prepare(`UPDATE webhook_events SET status = 'processed', lease_until = 0,
+      env.DB.prepare(`UPDATE webhook_events SET status = 'processed', processed_at = ?, lease_until = 0,
         lease_token = NULL, last_error = NULL WHERE workout_id = ? AND lease_token = ?
-      `).bind(workoutId, token),
+      `).bind(clock(), workoutId, token),
     ]);
   } catch {
-    const delay = Math.min(3600, 30 * 2 ** Math.min(claimed.attempts - 1, 7));
+    // Hevy counts requests in fixed 5-minute windows and answers 429 without Retry-After:
+    // retrying inside the window only adds to the count, so wait at least one full window.
+    const backoff = Math.min(3600, 30 * 2 ** Math.min(claimed.attempts - 1, 7));
+    const delay = failure === "hevy_http_429" ? Math.max(300, backoff) : backoff;
     await env.DB.prepare(`UPDATE webhook_events SET status = 'pending', next_attempt_at = ?,
       lease_until = 0, lease_token = NULL, last_error = ?
       WHERE workout_id = ? AND lease_token = ?
@@ -68,7 +71,8 @@ export async function drain(env: Env) {
 
 export async function handleWorkouts(request: Request, env: Env, ctx: ExecutionContext, url: URL) {
   const isWebhook = url.pathname === "/webhooks/hevy";
-  const method = isWebhook ? "POST" : "GET";
+  const isAck = url.pathname === "/api/workouts/ack";
+  const method = isWebhook || isAck ? "POST" : "GET";
   if (request.method !== method) return json({ error: "method_not_allowed" }, 405, { Allow: method });
   const secret = isWebhook ? env.HEVY_WEBHOOK_AUTH : env.READ_API_AUTH;
   if (!secret || secret.length < 32 || !env.DB) return json({ error: "not_configured" }, 503);
@@ -85,6 +89,16 @@ export async function handleWorkouts(request: Request, env: Env, ctx: ExecutionC
       // Durable insert above is awaited. waitUntil is just the fast path; cron recovers it.
       ctx.waitUntil(processWorkout(env, id).catch(() => console.error("hevy_background_failed")));
       return json({ ok: true }); // Exactly 200; no Hevy/AI calls on the acknowledgement path.
+    }
+    if (isAck) {
+      // The agent saved everything up to this cursor locally; the full copy no longer needs to live here.
+      let payload;
+      try { payload = await smallJson(request) as { cursor?: unknown }; }
+      catch (error) { return json({ error: "invalid_body" }, errorStatus(error)); }
+      if (typeof payload?.cursor !== "string" || !/^\d{1,15}$/.test(payload.cursor)) return json({ error: "invalid_cursor" }, 400);
+      const { results } = await env.DB.prepare("DELETE FROM workouts WHERE sequence <= ? RETURNING sequence")
+        .bind(Number(payload.cursor)).all();
+      return json({ deleted: results.length });
     }
     const cursor = url.searchParams.get("cursor") || "0";
     if (!/^\d{1,15}$/.test(cursor)) return json({ error: "invalid_cursor" }, 400);

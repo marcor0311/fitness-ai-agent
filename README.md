@@ -174,6 +174,17 @@ python3 -m fitness_agent sync --weeks 8
 
 The download queries every page of the history to filter by date without relying on the server's order. It only saves sessions of the selected routines within the window.
 
+## Local history copy
+
+```sh
+python3 -m fitness_agent store backfill   # full Hevy history and exercise catalog into data/fitness.db
+python3 -m fitness_agent store import     # copy existing data/ files (webhook workouts, heart rate, coach ledgers)
+python3 -m fitness_agent store push       # upload summaries, catalog and each routine's latest session to the Worker
+python3 -m fitness_agent store status
+```
+
+`data/fitness.db` is the complete on-premise copy in SQLite (`600` permissions, excluded from Git): workouts, catalog, heart-rate captures, every report version and delivery state. Workouts no longer in Hevy are marked as deleted, not removed. [What stays local and what goes to the cloud](docs/architecture/data-storage.md)
+
 ## Review criteria
 
 Routine selection requires the full name; it tolerates case, spaces, dash variants and emoji decorations. If one is missing or names are duplicated, it reports the problem before generating files. You can adjust the `ACTIVE_ROUTINES` list in `fitness_agent/hevy.py` if the names change.

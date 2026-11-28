@@ -1,9 +1,20 @@
 import { themedChart } from '../../shared/chart-theme.ts';
 import { reportEmail } from '../../shared/report-email.ts';
 import { validReport } from '../../shared/report-validation.ts';
-import { CHART_HEADERS } from './charts.ts';
 import { authorized, clock, errorStatus, limitedBody } from './http.ts';
 import type { Env } from './types.ts';
+
+// The embedded heart rate chart: inline script and styles are the page itself.
+const CHART_HEADERS = {
+  "Content-Type": "text/html; charset=utf-8",
+  "Cache-Control": "private, no-store",
+  "X-Robots-Tag": "noindex, nofollow, noarchive",
+  "Referrer-Policy": "no-referrer",
+  "X-Content-Type-Options": "nosniff",
+  // Inline script and styles are the page itself; it may only load exercise thumbnails over HTTPS.
+  "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+    + "img-src https: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+};
 
 const OWNER = 'primary'; // The existing Worker and its read credential serve one Hevy account.
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -79,8 +90,7 @@ export async function handleReports(request: Request, env: Env, url: URL) {
       return json({ error: 'invalid_report' }, 400);
     }
     const { report } = payload;
-    const chart = report.cardio ? payload.chart ?? (await env.DB.prepare(
-      'SELECT html FROM charts WHERE workout_id = ?').bind(id).first<{ html: string }>())?.html ?? null : null;
+    const chart = report.cardio ? payload.chart ?? null : null;
     if (report.cardio) report.cardio.originalChartAvailable = Boolean(chart);
     const now = clock();
     const expiry = String(now + TTL);

@@ -1,6 +1,7 @@
 """Parse the fitness agent CLI and dispatch its commands."""
 
 import argparse
+import sqlite3
 import sys
 
 from .commands import coach, gym, pulse, training
@@ -27,6 +28,10 @@ def main(argv=None):
     report_parser = sub.add_parser("report", help="Generar el reporte de cada entrenamiento recibido.")
     report_parser.add_argument("--workout", help="Reportar un entrenamiento concreto de Hevy por ID.")
     report_parser.add_argument("--force", action="store_true", help="Regenerar aunque no haya cambios.")
+    store_parser = sub.add_parser("store", help="Copia local completa en SQLite (data/fitness.db).")
+    store_parser.add_argument("action", choices=("import", "backfill", "push", "status"), help=(
+        "import: copiar los archivos existentes de data/; backfill: descargar todo el historial y el catálogo "
+        "de Hevy; push: subir a la nube los resúmenes, el catálogo y la base de cada rutina; status: contar lo guardado."))
     routine_parser = sub.add_parser("routine", help="Exportar o aplicar cambios de una rutina.")
     routine_sub = routine_parser.add_subparsers(dest="action", required=True)
     export_parser = routine_sub.add_parser("export", help="Guardar la rutina actual como archivo editable.")
@@ -48,7 +53,6 @@ def main(argv=None):
     hr_parser.add_argument("--username", help="Usuario de Hevy (o variable HEVY_USERNAME).")
     hr_parser.add_argument("--out", help="Ruta del HTML (por defecto data/heart-rate/<id>.html).")
     hr_parser.add_argument("--no-browser", action="store_true", help="No abrir el navegador.")
-    hr_parser.add_argument("--publish", action="store_true", help="Subir la gráfica al Worker y mostrar su enlace privado.")
     coach_parser = sub.add_parser("coach", help="Agente analista: informe por correo de cada entrenamiento nuevo.")
     coach_parser.add_argument("action", choices=("run", "preview", "validate", "email-test", "login", "gmail-auth",
                                                  "config", "status", "install", "uninstall"), help=(
@@ -81,8 +85,10 @@ def main(argv=None):
             training.pull()
         elif args.command == "report":
             training.report(args.workout, args.force)
+        elif args.command == "store":
+            training.store_command(args.action)
         elif args.command == "heart-rate":
-            pulse.heart_rate_command(args.workout, args.username, args.out, not args.no_browser, args.publish)
+            pulse.heart_rate_command(args.workout, args.username, args.out, not args.no_browser)
         elif args.command == "coach":
             coach.coach_command(args)
         elif args.command == "gym":
@@ -94,7 +100,7 @@ def main(argv=None):
         else:
             training.sync(args.weeks)
         return 0
-    except (HevyError, OSError, EOFError) as exc:
+    except (HevyError, OSError, EOFError, ValueError, sqlite3.Error) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:

@@ -256,6 +256,27 @@ def history_index(workout, history, templates, wanted):
     return exposures, incomplete, completed, muscle_history, routine_history
 
 
+def workout_summary(workout, templates):
+    """Resumen compacto de un entrenamiento: lo que necesitan el radar muscular y las tendencias.
+
+    Usa las mismas reglas que history_index; devuelve None si el registro no sirve para esos cálculos.
+    """
+    if workout.get("partial_exercise_history") or not workout.get("id"):
+        return None
+    try:
+        start, end = timestamp(workout.get("start_time")), timestamp(workout.get("end_time"))
+    except HevyError:
+        return None
+    templates = {str(name).lower(): value for name, value in templates.items()}
+    sets = [(exercise["muscle"], item) for exercise in normalize_exercises(workout, templates) for item in exercise["sets"]]
+    reps = [item["reps"] for _, item in sets if item["reps"] is not None]
+    return {"workout_id": key(workout), "routine_id": workout.get("routine_id"), "start_time": start.isoformat(),
+            "summary": {"duration": max(0.0, (end - start).total_seconds()),
+                        "volume": sum(item["volume"] for _, item in sets),
+                        "reps": sum(reps) if reps else None,
+                        "muscles": dict(Counter(muscle for muscle, _ in sets))}}
+
+
 def preceding_work(order, exercises, exercise_id):
     """Working sets and primary muscles logged before this exercise in the given execution order."""
     position = order.get(exercise_id)

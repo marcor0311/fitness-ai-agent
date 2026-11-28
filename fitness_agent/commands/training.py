@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import sys
 
-from .. import cloud, routines, runtime, session_report
+from .. import cloud, routines, runtime, session_report, store
 from ..hevy import HevyClient, HevyError, NotFound, select_routines
 from ..review import build_snapshot, load_preferences, render_report, timestamp
 from ..runtime import private_write
@@ -60,8 +60,11 @@ def pull():
     folder = runtime.ROOT / "data"
     client = cloud.CloudClient(runtime.load_read_auth(), os.environ.get("CLOUD_API_URL", cloud.DEFAULT_URL))
     print("Consultando entrenamientos recibidos por el webhook…", flush=True)
-    result = cloud.pull(client, folder / "cloud-workouts.json", folder / "cloud-cursor.json", private_write)
+    with store.open_default(runtime.ROOT) as db:
+        result = cloud.pull(client, folder / "cloud-workouts.json", folder / "cloud-cursor.json", private_write, db=db)
     print(f"Nuevos: {result['added']}. Actualizados: {result['updated']}. Total local: {result['total']}.")
+    if result.get("ack_error"):
+        print(f"La nube conserva los entrenamientos: {result['ack_error']}")
     print(f"Datos: {folder / 'cloud-workouts.json'}")
 
 
@@ -141,3 +144,34 @@ def report(workout_id, force):
     print(f"Reportes generados: {len(result['generated'])}. Sin cambios: {len(result['unchanged'])}.")
     for generated in result["generated"]:
         print(f"  {folder / 'reports' / (generated.lower() + '.md')}")
+
+
+def store_command(action):
+    with store.open_default(runtime.ROOT) as db:
+        if action == "import":
+            result = store.import_local(db, runtime.ROOT / "data")
+            print(f"Importados: {result['workouts']} entrenamientos, {result['heart_rate']} capturas de pulso, "
+                  f"{result['reports']} reportes y {result['deliveries']} estados de entrega.")
+            for item in result["skipped"]:
+                print(f"  Omitido: {item}")
+        elif action == "backfill":
+            result = store.backfill(db, HevyClient(runtime.load_key()))
+            print(f"Historial: {result['added']} nuevos, {result['updated']} actualizados, "
+                  f"{result['unchanged']} sin cambios, {result['deleted']} ya no están en Hevy. "
+                  f"Catálogo: {result['templates']} ejercicios.")
+        elif action == "push":
+            from ..coach.metrics import workout_summary
+            auth, url = runtime.load_chart_auth(), os.environ.get("CLOUD_API_URL", cloud.DEFAULT_URL)
+            summaries, templates, baselines = store.cloud_state(db, workout_summary)
+            cloud.put_summaries(auth, summaries, url)
+            cloud.put_templates(auth, templates, url)
+            for workout in baselines:
+                capture = db.heart_rate(workout["id"])
+                order = {"exercises": capture["exercises"]} if capture and capture.get("exercises") else None
+                cloud.put_baseline(auth, workout, order, url)
+            print(f"Nube: {len(summaries)} resúmenes, {len(templates)} ejercicios y {len(baselines)} bases de rutina.")
+        counts = db.counts()
+        span = f" ({counts['first'][:10]} a {counts['last'][:10]})" if counts["first"] else ""
+        print(f"{db.path}: {counts['workouts'] - counts['deleted_workouts']} entrenamientos{span}, "
+              f"{counts['exercise_templates']} ejercicios, {counts['heart_rate']} capturas de pulso, "
+              f"{counts['reports']} versiones de reportes, {counts['deliveries']} entregas.")
