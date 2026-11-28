@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1160" height="646" viewBox="0 0 1160 646" role="img" aria-labelledby="title description">
   <title id="title">Arquitectura del Fitness Report Agent</title>
-  <desc id="description">La persona realiza su entrenamiento y usa Hevy como de costumbre. Hevy envía el workoutId al Cloudflare Worker por webhook. El Worker consulta el detalle en la API oficial de Hevy y lo guarda en D1. El Fitness Report Agent consume la sesión del Worker y publica el reporte. La persona recibe por Gmail un enlace al reporte de su entrenamiento.</desc>
+  <desc id="description">La persona realiza su entrenamiento y usa Hevy como de costumbre. Hevy avisa al Cloudflare Worker cuando termina el entrenamiento. El Worker recupera y guarda las métricas. El Fitness Report Agent analiza la sesión en el contexto del historial y publica un reporte de rendimiento. La persona recibe por Gmail un enlace al reporte de su entrenamiento.</desc>
 
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -33,15 +33,15 @@
   </g>
 
   <text class="edge-label" x="616" y="64" text-anchor="middle">Realiza su entrenamiento</text>
-  <text class="edge-label" x="96" y="150">Webhook</text>
-  <text class="node-detail" x="96" y="173">ID de sesión</text>
-  <text class="edge-label" x="375" y="150" text-anchor="end">API oficial de Hevy</text>
-  <text class="node-detail" x="375" y="173" text-anchor="end">GET /v1/workouts/{id}</text>
-  <text class="edge-label" x="561" y="238" text-anchor="middle">Sesión y enlace privado</text>
-  <text class="edge-label" x="561" y="296" text-anchor="middle">Publica el reporte</text>
-  <text class="edge-label" x="230" y="416">Sirve el reporte privado</text>
-  <text class="edge-label" x="791" y="400" text-anchor="middle">Envía el correo</text>
-  <text class="edge-label" x="486" y="542" text-anchor="middle">Abre el enlace</text>
+  <text class="edge-label" x="96" y="150">Avisa del</text>
+  <text class="node-detail" x="96" y="173">entreno completado</text>
+  <text class="edge-label" x="375" y="150" text-anchor="end">Recupera las métricas</text>
+  <text class="node-detail" x="375" y="173" text-anchor="end">de la sesión</text>
+  <text class="edge-label" x="561" y="238" text-anchor="middle">Comparte los datos de la sesión</text>
+  <text class="edge-label" x="561" y="296" text-anchor="middle">Publica el análisis</text>
+  <text class="edge-label" x="230" y="416">Da acceso al reporte</text>
+  <text class="edge-label" x="791" y="400" text-anchor="middle">Envía el enlace privado</text>
+  <text class="edge-label" x="486" y="542" text-anchor="middle">Ver reporte</text>
   <text class="edge-label" x="1105" y="594" text-anchor="end">Recibe su reporte</text>
 
   <rect class="surface" x="53" y="33" width="371" height="80" rx="15"/>
@@ -50,21 +50,21 @@
     <path d="M12 25h4"/>
   </g>
   <text class="node-title" x="119" y="68">Hevy</text>
-  <text class="node-detail" x="120" y="93">App de registro de entrenamientos</text>
+  <text class="node-detail" x="120" y="93">App de entrenamiento</text>
 
   <rect class="surface" x="53" y="198" width="371" height="162" rx="16"/>
   <g class="icon" transform="translate(75 222)">
     <path d="M6 21a6 6 0 0 1 0-12 8 8 0 0 1 15-1 7 7 0 0 1 0 13z"/>
   </g>
   <text class="node-title" x="119" y="242">Cloudflare Worker</text>
-  <text class="node-detail" x="120" y="267">Recibe avisos y autoriza el acceso.</text>
+  <text class="node-detail" x="120" y="267">Recibe la sesión y protege el acceso.</text>
   <path d="M75 286h327" stroke="#d5e0ee"/>
   <g class="icon" transform="translate(77 301)">
     <ellipse cx="12" cy="5" rx="10" ry="4"/>
     <path d="M2 5v13c0 2 4 4 10 4s10-2 10-4V5M2 11c0 2 4 4 10 4s10-2 10-4"/>
   </g>
   <text class="small-title" x="120" y="320">D1</text>
-  <text class="node-detail" x="156" y="320">Eventos, sesiones y reportes</text>
+  <text class="node-detail" x="156" y="320">Guarda sesiones y reportes</text>
 
   <rect x="701" y="198" width="406" height="162" rx="16" fill="#102d50"/>
   <g fill="#7abbff" transform="translate(726 226)">
@@ -73,8 +73,8 @@
     <rect x="18" y="10" width="7" height="17" rx="2"/>
   </g>
   <text x="768" y="247" fill="#fff" font-size="26" font-weight="700" letter-spacing="-.45">Fitness Report Agent</text>
-  <text x="726" y="286" fill="#e1eeff" font-size="18">Calcula las métricas del entrenamiento.</text>
-  <text x="726" y="324" fill="#a9d3ff" font-size="17" font-weight="600">Python + LangGraph</text>
+  <text x="726" y="286" fill="#e1eeff" font-size="18">Compara la sesión con el historial</text>
+  <text x="726" y="312" fill="#e1eeff" font-size="18">y destaca avances y oportunidades.</text>
 
   <rect class="surface" x="53" y="535" width="371" height="84" rx="15"/>
   <g class="icon" transform="translate(79 563)">
@@ -82,7 +82,7 @@
     <path d="M0 5h22M4 16l4-4 4 2 6-5"/>
   </g>
   <text class="node-title" x="120" y="571">Lift Intelligence</text>
-  <text class="node-detail" x="120" y="597">Reporte interactivo en el navegador</text>
+  <text class="node-detail" x="120" y="597">Reporte interactivo de rendimiento</text>
 
   <rect class="surface" x="548" y="513" width="252" height="84" rx="15"/>
   <g class="icon" transform="translate(570 541)">
@@ -90,7 +90,7 @@
     <path d="m1 5 12.5 8L26 5"/>
   </g>
   <text class="small-title" x="611" y="549">Gmail</text>
-  <text class="node-detail" x="611" y="575">Correo con enlace</text>
+  <text class="node-detail" x="611" y="575">El reporte en tu correo</text>
 
   <rect class="surface" x="809" y="33" width="292" height="88" rx="15"/>
   <g class="icon" transform="translate(831 60)">
