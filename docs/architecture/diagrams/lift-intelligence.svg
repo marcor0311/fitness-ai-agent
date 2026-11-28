@@ -23,7 +23,8 @@
   <text class="label" x="951" y="54">SALIDA</text>
 
   <g aria-hidden="true">
-    <path class="edge" d="M216 170h30"/>
+    <path class="edge" d="M216 208h30"/>
+    <path class="edge" d="M250 236h-30"/>
     <path class="edge" d="M454 170h30"/>
     <path class="edge" d="M734 170h30"/>
     <path class="edge" d="M920 170h27"/>
@@ -39,18 +40,18 @@
     <path d="M2 24v-1a10 10 0 0 1 20 0v1"/>
   </g>
   <text class="title" x="52" y="155">Entrenamiento</text>
-  <text class="copy" x="52" y="187">Usás Hevy como</text>
-  <text class="copy" x="52" y="208">de costumbre.</text>
-  <text class="copy" x="52" y="235">Hevy avisa al Worker.</text>
+  <path d="M52 174h144" stroke="#d5e0ee"/>
+  <text class="title" x="52" y="207" style="font-size:19px">Hevy</text>
+  <text class="copy" x="52" y="232">Avisa al terminar.</text>
 
   <rect class="card" x="250" y="76" width="204" height="183" rx="16"/>
   <g class="icon" transform="translate(271 97)">
     <path d="M6 21a6 6 0 0 1 0-12 8 8 0 0 1 15-1 7 7 0 0 1 0 13z"/>
   </g>
   <text class="title" x="270" y="155" style="font-size:20px">Cloudflare Worker</text>
-  <text class="copy" x="270" y="187">Recupera las métricas</text>
-  <text class="copy" x="270" y="208">desde Hevy y guarda</text>
-  <text class="copy" x="270" y="229">la sesión en D1.</text>
+  <text class="copy" x="270" y="187">Pide los datos a Hevy</text>
+  <text class="copy" x="270" y="208">y guarda las métricas</text>
+  <text class="copy" x="270" y="229">de la sesión en D1.</text>
 
   <rect x="488" y="76" width="246" height="183" rx="16" fill="#102d50"/>
   <g fill="#7abbff" transform="translate(510 97)">

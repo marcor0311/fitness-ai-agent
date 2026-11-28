@@ -13,7 +13,7 @@
 
 ![De izquierda a derecha, entrenás con Hevy, Cloudflare recupera la sesión, el agente analiza tu rendimiento y Gmail te entrega el enlace a tu reporte en Lift Intelligence.](docs/architecture/diagrams/lift-intelligence.svg)
 
-El flujo empieza cuando terminás de entrenar y termina cuando abrís tu reporte. Las líneas punteadas muestran cómo el agente publica el análisis y el Worker sirve la vista privada. [Detalles de arquitectura](docs/architecture/overview.md)
+Al terminar tu entrenamiento, Hevy avisa al Worker. El Worker le pide a Hevy las métricas de esa sesión. El flujo termina cuando abrís tu reporte. Las líneas punteadas muestran cómo el agente publica el análisis y el Worker sirve la vista privada. [Detalles de arquitectura](docs/architecture/overview.md)
 
 ## Qué encontrás en Lift Intelligence
 
