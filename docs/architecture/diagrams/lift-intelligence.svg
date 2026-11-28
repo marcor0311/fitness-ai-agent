@@ -28,13 +28,13 @@
     <path class="edge" d="M278 112h75"/>
     <path class="edge" d="M603 101h75"/>
     <path class="edge" d="M682 129h-75"/>
-    <path class="edge" d="M805 164v41"/>
-    <path class="edge" d="M234 295v30"/>
+    <path class="edge" d="M805 164v12q0 10-10 10H630q-10 0-10 10v9"/>
+    <path class="edge" d="M380 295v30"/>
     <path class="edge" d="M436 373h84"/>
   </g>
   <text class="handoff" x="642" y="89" text-anchor="middle">Webhook</text>
   <text class="handoff" x="642" y="149" text-anchor="middle">API</text>
-  <text class="handoff" x="790" y="189" text-anchor="end">Datos de la sesión</text>
+  <text class="handoff" x="710" y="177" text-anchor="middle">Datos de la sesión</text>
   <text class="handoff" x="480" y="359" text-anchor="middle">Enlace</text>
 
   <g transform="translate(32 61)">
@@ -66,15 +66,15 @@
     <text class="copy" x="17" y="87">y guarda los datos.</text>
   </g>
 
-  <g transform="translate(130 209)">
-    <rect class="agent" width="700" height="86" rx="15"/>
+  <g transform="translate(310 209)">
+    <rect class="agent" width="340" height="86" rx="15"/>
     <g fill="#7abbff" transform="translate(17 16)">
       <rect y="17" width="7" height="10" rx="2"/>
       <rect x="9" y="1" width="7" height="26" rx="2"/>
       <rect x="18" y="10" width="7" height="17" rx="2"/>
     </g>
     <text class="title agent-title" x="56" y="37">Fitness Report Agent</text>
-    <text class="copy agent-copy" x="56" y="68">Compara la sesión con tu historial y destaca tus avances.</text>
+    <text class="copy agent-copy" x="56" y="66">Compara tus series con el historial.</text>
   </g>
 
   <g transform="translate(32 329)">
