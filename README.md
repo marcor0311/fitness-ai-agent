@@ -1,12 +1,5 @@
 # Fitness Report Agent
 
-**Lift Intelligence** compara las series de un entrenamiento con tu historial de Hevy. El agente genera un reporte interactivo y te envía un enlace privado por correo.
-
-- [Probar con datos de muestra](#probar-el-reporte)
-- [Configurar la entrega por correo](#lift-intelligence-por-correo)
-
-## Del entrenamiento al reporte
-
 ![Al terminar el entrenamiento, Hevy envía un webhook al Cloudflare Worker con el ID de la sesión. El Worker consulta la API de Hevy para recuperar los datos. El agente compara la sesión con el historial y Gmail entrega un enlace privado al reporte interactivo de Lift Intelligence.](docs/architecture/diagrams/lift-intelligence.svg)
 
 ## Qué encontrás en Lift Intelligence
