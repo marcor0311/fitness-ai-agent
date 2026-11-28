@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="476" viewBox="0 0 960 476" role="img" aria-labelledby="title description">
   <title id="title">Del entrenamiento al reporte</title>
-  <desc id="description">El usuario entrena y Hevy avisa al Cloudflare Worker al terminar la sesión. El Worker recupera las métricas de Hevy. El Fitness Report Agent compara la sesión con el historial y Gmail entrega el enlace privado al reporte interactivo de Lift Intelligence.</desc>
+  <desc id="description">Al terminar el entrenamiento, Hevy envía un webhook al Cloudflare Worker con el ID de la sesión. El Worker usa la API de Hevy para recuperar los datos del entrenamiento. El Fitness Report Agent compara la sesión con el historial y Gmail entrega el enlace privado al reporte interactivo de Lift Intelligence.</desc>
 
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -31,7 +31,7 @@
     <path class="edge" d="M480 316v25"/>
     <path class="edge" d="M603 396h75"/>
   </g>
-  <text class="handoff" x="642" y="98" text-anchor="middle">Avisa</text>
+  <text class="handoff" x="642" y="98" text-anchor="middle">Webhook</text>
   <text class="handoff" x="789" y="190" text-anchor="end">Datos de la sesión</text>
   <text class="handoff" x="642" y="382" text-anchor="middle">Enlace</text>
 
@@ -62,8 +62,8 @@
       <path d="M6 21a6 6 0 0 1 0-12 8 8 0 0 1 15-1 7 7 0 0 1 0 13z"/>
     </g>
     <text class="title" x="56" y="37">Cloudflare Worker</text>
-    <text class="copy" x="17" y="66">Recupera de Hevy</text>
-    <text class="copy" x="17" y="87">las métricas de la sesión.</text>
+    <text class="copy" x="17" y="66">Consulta la API de Hevy</text>
+    <text class="copy" x="17" y="87">para recuperar la sesión.</text>
   </g>
 
   <g transform="translate(357 213)">

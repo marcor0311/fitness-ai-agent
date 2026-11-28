@@ -7,7 +7,7 @@
 
 ## Del entrenamiento al reporte
 
-![La persona entrena. Hevy avisa al Cloudflare Worker cuando termina la sesión. El Worker recupera las métricas, el agente compara la sesión con el historial y Gmail entrega un enlace privado al reporte interactivo de Lift Intelligence.](docs/architecture/diagrams/lift-intelligence.svg)
+![Al terminar el entrenamiento, Hevy envía un webhook al Cloudflare Worker con el ID de la sesión. El Worker consulta la API de Hevy para recuperar los datos. El agente compara la sesión con el historial y Gmail entrega un enlace privado al reporte interactivo de Lift Intelligence.](docs/architecture/diagrams/lift-intelligence.svg)
 
 ## Qué encontrás en Lift Intelligence
 
