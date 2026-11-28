@@ -1,0 +1,242 @@
+{
+  "schemaVersion": "8.0",
+  "executive": {
+    "headline": "Six of eight lifts moved forward at familiar loads",
+    "analysis": {
+      "text": "Most of the session advanced at the same loads as last week, so the gain came from extra repetitions rather than heavier plates. The row and fly carried the largest share. The seated cable row was the only lift to slip, and it was also the one where the load went up.",
+      "factIds": [
+        "session.performance",
+        "exercise-6.sets",
+        "exercise-3.sets",
+        "exercise-7.sets"
+      ],
+      "evidenceIds": []
+    },
+    "highlightExerciseId": "exercise-6"
+  },
+  "muscleWorkload": {
+    "text": "Lats and shoulders took the largest share of this session, with the remaining sets spread evenly across chest, arms and upper back. Across the wider training week, legs still carry the most working sets, which reflects how the split is built rather than a change in this session.",
+    "factIds": [
+      "session.workload",
+      "session.comparable_workload"
+    ],
+    "evidenceIds": []
+  },
+  "cardiovascular": {
+    "text": "Every set left a clear mark on the trace: a sharp rise during the work, then a fall through the rest period before the next climb. The opening triceps window was the lowest of the session because it still contained the warm-up. From the chest fly onward, every window sat in a narrow band, with the rear delt fly and the closing pulldown at the top and the session peak on the final pulldown set. The second half averaged higher than the first. Sampling was dense, and the window averages held when the boundaries shifted.",
+    "factIds": [
+      "cardio.session",
+      "cardio.exercise-1",
+      "cardio.exercise-3",
+      "cardio.exercise-4",
+      "cardio.exercise-8"
+    ],
+    "evidenceIds": [
+      "boudreaux-2018"
+    ]
+  },
+  "exercises": [
+    {
+      "exerciseId": "exercise-1",
+      "analysis": {
+        "text": "Both sets added a repetition at the same load, and the result sits at the upper end of your usual range for this movement.",
+        "factIds": [
+          "exercise-1.sets",
+          "exercise-1.history"
+        ],
+        "evidenceIds": []
+      }
+    },
+    {
+      "exerciseId": "exercise-2",
+      "analysis": {
+        "text": "A clean repeat of last week. The total sits right on your recent median, which makes this a stable reference point.",
+        "factIds": [
+          "exercise-2.sets",
+          "exercise-2.history"
+        ],
+        "evidenceIds": []
+      }
+    },
+    {
+      "exerciseId": "exercise-3",
+      "analysis": {
+        "text": "Both fly sets improved on matched loads, and the session total is near the top of what you have logged on this movement.",
+        "factIds": [
+          "exercise-3.sets",
+          "exercise-3.history"
+        ],
+        "evidenceIds": []
+      }
+    },
+    {
+      "exerciseId": "exercise-4",
+      "analysis": {
+        "text": "The first set added a repetition while the second held, keeping this lift inside its usual band with a slight lean upward.",
+        "factIds": [
+          "exercise-4.sets",
+          "exercise-4.history"
+        ],
+        "evidenceIds": []
+      }
+    },
+    {
+      "exerciseId": "exercise-5",
+      "analysis": {
+        "text": "Each curl set gained a repetition at an unchanged load. The opening set carried into the closing one without a drop.",
+        "factIds": [
+          "exercise-5.sets",
+          "exercise-5.history"
+        ],
+        "evidenceIds": []
+      }
+    },
+    {
+      "exerciseId": "exercise-6",
+      "analysis": {
+        "text": "The strongest movement of the day. Both sets gained at the same loads, and the total matches the best result in your recent history for this row.",
+        "factIds": [
+          "exercise-6.sets",
+          "exercise-6.history"
+        ],
+        "evidenceIds": []
+      }
+    },
+    {
+      "exerciseId": "exercise-7",
+      "analysis": {
+        "text": "The load went up on this lift and the repetitions came down, so the comparison mixes a heavier set with fewer reps. The record card shows the heavier load is new for this rep count.",
+        "factIds": [
+          "exercise-7.sets",
+          "exercise-7.history"
+        ],
+        "evidenceIds": []
+      }
+    },
+    {
+      "exerciseId": "exercise-8",
+      "analysis": {
+        "text": "Both pulldown sets added work at unchanged loads, closing the session on an upward note.",
+        "factIds": [
+          "exercise-8.sets",
+          "exercise-8.history"
+        ],
+        "evidenceIds": []
+      }
+    }
+  ],
+  "progressiveOverload": {
+    "text": "Comparable volume and comparable repetitions rose together, because nearly every set was matched at the same load. Each eligible movement counts equally in the headline change, so the row and fly lift the average more than their share of volume alone would.",
+    "factIds": [
+      "session.comparable_workload",
+      "session.performance"
+    ],
+    "evidenceIds": [
+      "plotkin-2022"
+    ]
+  },
+  "trends": {
+    "volume": {
+      "last3Months": null,
+      "last6Months": null,
+      "year": {
+        "text": "Session volume for this routine has drifted upward through the year, and this session lands near the top of that range.",
+        "factIds": [
+          "trend.volume.year"
+        ],
+        "evidenceIds": []
+      },
+      "allTime": {
+        "text": "Across the full record the line rises steadily, with short dips that line up with breaks in training.",
+        "factIds": [
+          "trend.volume.allTime"
+        ],
+        "evidenceIds": []
+      }
+    },
+    "reps": {
+      "last3Months": null,
+      "last6Months": null,
+      "year": {
+        "text": "Repetitions per session have stayed in a tight band all year, so most of the long-run volume gain has come from load rather than reps.",
+        "factIds": [
+          "trend.reps.year"
+        ],
+        "evidenceIds": []
+      },
+      "allTime": null
+    },
+    "duration": {
+      "last3Months": null,
+      "last6Months": null,
+      "year": {
+        "text": "Session length moves around week to week without a clear direction, and this session sits in the middle of that spread.",
+        "factIds": [
+          "trend.duration.year"
+        ],
+        "evidenceIds": []
+      },
+      "allTime": null
+    }
+  },
+  "opportunities": [
+    {
+      "title": "Watch how the seated row settles at its new load",
+      "description": "This was the only lift to decline, and it is also the lift where the load changed. The comparison covers very few earlier sessions at this weight.",
+      "reason": "A few more sessions at the new load would show whether the repetitions return to their earlier level.",
+      "priority": "primary",
+      "exerciseIds": [
+        "exercise-7"
+      ],
+      "supportingFactIds": [
+        "exercise-7.sets",
+        "exercise-7.history",
+        "exercise-7.records"
+      ]
+    },
+    {
+      "title": "Keep an eye on the lateral raise",
+      "description": "The lateral raise matched last week exactly and sits on its recent median.",
+      "reason": "Stable results are useful as a baseline, and the next sessions will show whether it holds or starts to move.",
+      "priority": "secondary",
+      "exerciseIds": [
+        "exercise-2"
+      ],
+      "supportingFactIds": [
+        "exercise-2.sets",
+        "exercise-2.history"
+      ]
+    }
+  ],
+  "finalVerdict": {
+    "supportingFactIds": [
+      "session.performance",
+      "exercise-6.sets",
+      "exercise-7.sets",
+      "exercise-7.records",
+      "cardio.session",
+      "cardio.exercise-8"
+    ],
+    "conclusions": [
+      {
+        "icon": "trending-up",
+        "title": "Progress at the same loads.",
+        "text": "Six lifts added repetitions without heavier weights, which makes this a genuine step forward rather than a change in setup."
+      },
+      {
+        "icon": "medal",
+        "title": "A heavier row for these reps.",
+        "text": "The seated cable row moved to a load you had not used for this rep count before, even though the reps dipped."
+      },
+      {
+        "icon": "heart-pulse",
+        "title": "A steady pulse rhythm.",
+        "text": "Heart rate rose with each set and fell between them, and the back work at the end matched the highest windows of the day."
+      }
+    ]
+  },
+  "referenceIds": [
+    "boudreaux-2018",
+    "plotkin-2022"
+  ]
+}

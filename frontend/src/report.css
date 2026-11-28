@@ -204,3 +204,5 @@
 .li-report .exercise-header .li-exname h3{margin-top:0}
 .li-report .li-exhead:has(.exercise-position) .li-ex-kpi{margin-top:-8px}
 @media(max-width:520px){.li-report .li-exhead:has(.exercise-position) .li-ex-kpi{margin-top:0}}
+/* The heart rate summary already ends the chart block: keep the exercise breakdown close to it. */
+.li-report .li-protected-chart+.li-chart-section{margin-top:4px;padding-top:8px}

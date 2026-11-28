@@ -25,6 +25,10 @@ python3.12 -m venv .venv
 
 The command opens the React interface of the private report in your browser with a sample session.
 
+![Full Lift Intelligence report in light theme for a synthetic Upper Body session: performance change, executive intelligence, muscle distribution and workload history, workout heart rate, exercise intelligence, progressive overload, trends and the coach's final verdict](docs/architecture/diagrams/lift-intelligence-report-upper-body.png)
+
+The image uses fictional data: an Upper Body session from a fictional lifter with five years of training across a five-day split, with simulated Apple Health heart rate and sample coach commentary. Reproduce it with `.venv/bin/python -m fitness_agent coach preview --fixture synthetic-upper`.
+
 ## Connect your account
 
 Basic sync requires Python 3.10 or later and Hevy Pro. It runs on the Python standard library.

@@ -2,7 +2,23 @@ import { useEffect, useState } from 'react';
 import { type Muscle, muscleLabel } from './model';
 
 /** Annotated donut for primary muscle distribution. Geometry follows the reference design exactly. */
+/** Reference shades, used as-is for workouts with five muscles or fewer. */
 const COLORS = ['#0065D1', '#007AFF', '#559CF0', '#8EB7E9', '#ADB7C7'];
+
+/**
+ * One distinct blue per segment for any count. Beyond the reference five, shades are spread
+ * evenly from dark to light and interleaved (dark, light, dark, ...) so neighbours, including
+ * the last and first segments around the ring, never share or nearly share a colour.
+ */
+export function donutColors(count: number): string[] {
+  if (count <= COLORS.length) return COLORS.slice(0, count);
+  const shades = Array.from({ length: count }, (_, i) => {
+    const t = i / (count - 1);
+    return `hsl(${212 - 4 * t} ${Math.round(100 - 62 * t)}% ${Math.round(26 + 56 * t)}%)`;
+  });
+  const half = Math.ceil(count / 2);
+  return Array.from({ length: count }, (_, i) => shades[i % 2 ? half + (i >> 1) : i >> 1]);
+}
 const CX = 180, CY = 142, R = 75, CIRC = 2 * Math.PI * R, GAP = 5;
 const VIEW_H = 285;
 
@@ -53,9 +69,11 @@ export function MuscleDonut({ muscles }: { muscles: Muscle[] }) {
   const total = muscles.reduce((s, m) => s + Math.max(0, m.sets || 0), 0);
   if (!total) return <p className="muscle-empty">No muscle distribution data available.</p>;
 
-  const parts = muscles.filter(m => m.sets > 0).map((m, i) => ({
+  const trained = muscles.filter(m => m.sets > 0);
+  const colors = donutColors(trained.length);
+  const parts = trained.map((m, i) => ({
     name: muscleLabel(m.name), sets: m.sets,
-    color: COLORS[i % COLORS.length], percentage: m.sets / total * 100,
+    color: colors[i], percentage: m.sets / total * 100,
   }));
   const untrained = muscles.filter(m => !(m.sets > 0)).map(m => muscleLabel(m.name));
   const isReference = parts.length === REFERENCE_SETS.length && parts.every((p, i) => p.sets * 12 === REFERENCE_SETS[i] * total);
