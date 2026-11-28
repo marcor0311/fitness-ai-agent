@@ -29,9 +29,11 @@ def main(argv=None):
     report_parser.add_argument("--workout", help="Reportar un entrenamiento concreto de Hevy por ID.")
     report_parser.add_argument("--force", action="store_true", help="Regenerar aunque no haya cambios.")
     store_parser = sub.add_parser("store", help="Copia local completa en SQLite (data/fitness.db).")
-    store_parser.add_argument("action", choices=("import", "backfill", "push", "status"), help=(
+    store_parser.add_argument("action", choices=("import", "backfill", "captures", "reports", "push", "status"), help=(
         "import: copiar los archivos existentes de data/; backfill: descargar todo el historial y el catálogo "
-        "de Hevy; push: subir a la nube los resúmenes, el catálogo y la base de cada rutina; status: contar lo guardado."))
+        "de Hevy; captures: traer de Hevy Web la hora de cada serie (completed_at) de los entrenamientos sin captura, "
+        "espaciado y sin reintentar ante 429; reports: reconstruir sin modelo el reporte de cada sesión pasada; push: subir a la nube los resúmenes, el catálogo y la base de cada rutina; status: contar lo guardado."))
+    store_parser.add_argument("--limit", type=int, help="captures: máximo de entrenamientos por ejecución.")
     routine_parser = sub.add_parser("routine", help="Exportar o aplicar cambios de una rutina.")
     routine_sub = routine_parser.add_subparsers(dest="action", required=True)
     export_parser = routine_sub.add_parser("export", help="Guardar la rutina actual como archivo editable.")
@@ -86,7 +88,7 @@ def main(argv=None):
         elif args.command == "report":
             training.report(args.workout, args.force)
         elif args.command == "store":
-            training.store_command(args.action)
+            training.store_command(args.action, args.limit)
         elif args.command == "heart-rate":
             pulse.heart_rate_command(args.workout, args.username, args.out, not args.no_browser)
         elif args.command == "coach":

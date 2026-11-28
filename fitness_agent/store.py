@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import time
 
 from .workout import fingerprint, key
 
@@ -194,6 +195,21 @@ class Store:
                                ON CONFLICT(workout_id) DO UPDATE SET payload_json = excluded.payload_json,
                                stored_at = excluded.stored_at""", (capture["id"].lower(), dumps(capture), now()))
 
+    def add_capture(self, capture):
+        """Guarda una captura solo si el entrenamiento no tiene ninguna: nunca pisa una que trae pulso."""
+        if not isinstance(capture, dict) or not capture.get("id"):
+            raise ValueError("Captura sin ID.")
+        with self.db:
+            cursor = self.db.execute("""INSERT INTO heart_rate (workout_id, payload_json, stored_at) VALUES (?, ?, ?)
+                                        ON CONFLICT(workout_id) DO NOTHING""", (capture["id"].lower(), dumps(capture), now()))
+        return cursor.rowcount == 1
+
+    def without_capture(self):
+        """Entrenamientos vigentes sin captura de Hevy Web, del más reciente al más antiguo."""
+        return [row[0] for row in self.db.execute("""SELECT id FROM workouts WHERE deleted_at IS NULL AND end_time IS NOT NULL
+                                                     AND lower(id) NOT IN (SELECT workout_id FROM heart_rate)
+                                                     ORDER BY start_time DESC""")]
+
     def heart_rate(self, workout_id):
         row = self.db.execute("SELECT payload_json FROM heart_rate WHERE workout_id = ?",
                               (workout_id.lower(),)).fetchone()
@@ -235,6 +251,10 @@ class Store:
                  "report": json.loads(row["report_json"]) if row["report_json"] else None,
                  "created_at": row["created_at"]} for row in rows]
 
+    def has_model_report(self, workout_id):
+        return self.db.execute("SELECT 1 FROM reports WHERE workout_id = ? AND report_json IS NOT NULL LIMIT 1",
+                               (workout_id.lower(),)).fetchone() is not None
+
     # Entregas
 
     def set_delivery(self, workout_id, status, *, failures=None, last_error=None, gmail_message_id=None):
@@ -271,7 +291,7 @@ def read_json(path):
 def import_local(store, data):
     """Copia a SQLite lo que hoy vive en archivos de data/. No borra ni modifica los archivos."""
     data = Path(data)
-    summary = {"workouts": 0, "heart_rate": 0, "reports": 0, "deliveries": 0, "skipped": []}
+    summary = {"workouts": 0, "heart_rate": 0, "captures": 0, "reports": 0, "deliveries": 0, "skipped": []}
     received = data / "cloud-workouts.json"
     if received.exists():
         for workout in read_json(received).get("workouts", {}).values():
@@ -285,6 +305,14 @@ def import_local(store, data):
             if isinstance(workout, dict) and workout.get("start_time"):
                 summary["workouts"] += store.put_workout(workout, "hevy") != "unchanged"
         store.put_templates(content.get("exercise_templates", {}).values())
+    for path in sorted((data / "hevy-web").glob("*.json")):
+        # Entrenamientos de Hevy Web guardados a mano: su completed_at da el orden; no pisan capturas con pulso.
+        try:
+            from .coach.cardiovascular import snapshot_from_chart
+            from .hevy_web import chart_inputs
+            summary["captures"] += store.add_capture(snapshot_from_chart(chart_inputs(read_json(path))))
+        except (ValueError, KeyError, TypeError, OSError) as error:
+            summary["skipped"].append(f"{path.name}: {error}")
     for path in sorted((data / "heart-rate").glob("*.json")):
         try:
             store.put_heart_rate(read_json(path))
@@ -311,6 +339,60 @@ def import_local(store, data):
                                last_error=entry.get("last_error"), gmail_message_id=entry.get("gmail_message_id"))
             summary["deliveries"] += 1
     return summary
+
+
+def fetch_captures(store, fetch, *, pause=3.0, limit=None, sleep=time.sleep, log=print):
+    """Hora de cada serie (completed_at) de los entrenamientos sin captura, uno por petición.
+
+    fetch(workout_id) devuelve la captura. Las peticiones van espaciadas (unas 100 por ventana de 5 minutos,
+    lejos de las 1.000 que permite Hevy) y un 429 detiene todo sin reintentar: lo ya guardado queda y la
+    próxima ejecución sigue con lo que falte.
+    """
+    from .hevy import NotFound, RateLimited
+    pending = store.without_capture()
+    if limit is not None:
+        pending = pending[:limit]
+    result = {"saved": 0, "missing": [], "pending": len(pending), "stopped": None}
+    for index, workout_id in enumerate(pending):
+        if index:
+            sleep(pause)
+        try:
+            capture = fetch(workout_id)
+        except NotFound:
+            result["missing"].append(workout_id)
+            continue
+        except RateLimited as error:
+            result["stopped"] = str(error)
+            break
+        result["saved"] += store.add_capture(capture)
+        if result["saved"] % 25 == 0:
+            log(f"  {result['saved']} de {len(pending)} capturas guardadas…")
+    return result
+
+
+def rebuild_reports(store, build, *, timezone_name="America/Costa_Rica", log=print):
+    """Versión determinista (sin texto del modelo) del reporte de cada sesión pasada de una rutina.
+
+    Sirve para que history.reports tenga con qué comparar desde el primer análisis. No toca entregas ni
+    reemplaza un reporte con texto del modelo: add_report solo agrega versión si cambia la huella o el análisis.
+    """
+    history, templates = store.workouts(), store.templates()
+    result = {"saved": 0, "skipped": []}
+    for workout in history:
+        if not workout.get("routine_id") or not workout.get("end_time"):
+            continue
+        if store.has_model_report(workout["id"]):
+            continue
+        try:
+            context = build(workout, history, templates, store.heart_rate(workout["id"]), history_complete=True,
+                            timezone=timezone_name, order_snapshot=store.heart_rate)
+        except Exception as error:  # Una sesión rara no debe frenar el resto.
+            result["skipped"].append(f"{workout['id'][:8]}: {error}")
+            continue
+        store.add_report(workout["id"], context, None, {"source": "store reports", "deterministic": True},
+                         routine_id=workout["routine_id"], created_at=workout["end_time"])
+        result["saved"] += 1
+    return result
 
 
 def backfill(store, client, log=print):

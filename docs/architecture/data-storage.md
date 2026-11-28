@@ -28,7 +28,7 @@ El detalle serie por serie solo lo necesitan los récords, la base histórica y 
 | --- | --- |
 | `workouts` | Entrenamiento completo de Hevy, con rutina, fechas, huella, origen (`hevy`, `webhook`) y `deleted_at` |
 | `exercise_templates` | Catálogo de Hevy, incluidos los ejercicios personalizados |
-| `heart_rate` | Capturas de Hevy Web: biometría y `completed_at` de cada serie |
+| `heart_rate` | Capturas de Hevy Web: `completed_at` de cada serie para todos los entrenamientos y, solo cuando se capturó como último del perfil, la biometría. Una captura con pulso nunca se reemplaza |
 | `reports` | Una fila por versión de cada reporte: versión del análisis, huella, contexto con hechos, análisis de la IA, metadatos del modelo y fecha |
 | `deliveries` | Estado de envío por entrenamiento (`analyzed`, `sending`, `sent`, `uncertain`, `failed`) |
 
@@ -65,3 +65,5 @@ Si se pierde la Mac, se reconstruye con `store backfill` desde Hevy y D1 conserv
 2. Hecho: `coach run` lee el historial y el catálogo de SQLite. Si la base nunca tuvo una carga completa, la hace una vez. Después cada ejecución pide a Hevy solo el entrenamiento nuevo y los ejercicios que falten en el catálogo. Guarda cada versión del reporte y cada estado de entrega en SQLite, además del registro `data/coach/<id>.json`.
 3. Hecho en código, pendiente de desplegar: confirmación de descarga (`POST /api/workouts/ack`), retención por cron, tablas `deliveries`, `workout_summaries`, `routine_baselines` y `exercise_templates`, retiro de `charts` y de `heart-rate --publish`. `store push` sube el historial resumido.
 4. Hecho: antes de analizar, `coach run` agrega el hecho `history.reports` con los últimos tres reportes de la rutina, del más reciente al más viejo, leídos de SQLite. Incluye el cambio de rendimiento, el cambio por ejercicio y, si el modelo los escribió, el titular, los títulos del veredicto y las oportunidades. El analista lo usa para hablar de patrones entre sesiones y para retomar oportunidades anteriores. [Implementación](../../fitness_agent/coach/memory.py)
+5. Hecho: `store captures` trae de Hevy Web (`GET /workout/{ID en mayúsculas}`) la hora de cada serie de los entrenamientos sin captura. Va del más reciente al más viejo, una petición cada 3 segundos (unas 100 por ventana de 5 minutos), se detiene ante un 429 sin reintentar y la siguiente ejecución sigue con lo que falte. El pulso no se puede recuperar así: solo `heart-rate <id>` lo trae, mientras el entrenamiento sea el último del perfil. `store import` también lee `data/hevy-web/`.
+6. Hecho: `store reports` guarda la versión determinista (sin texto del modelo) del reporte de cada sesión pasada, para que `history.reports` tenga contra qué comparar desde el primer análisis. No reemplaza reportes con texto del modelo ni toca entregas.

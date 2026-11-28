@@ -1,7 +1,6 @@
 """Capture and render a standalone heart-rate chart; the capture also goes to the local SQLite copy."""
 
 import json
-import os
 from pathlib import Path
 import webbrowser
 
@@ -13,7 +12,7 @@ from ..runtime import private_write
 
 def heart_rate_command(workout_id, username, out, open_browser):
     """Gráfica de frecuencia cardíaca del último entrenamiento, desde el perfil público de Hevy Web."""
-    username = (username or os.environ.get("HEVY_USERNAME", "")).strip()
+    username = (username or runtime.credential("HEVY_USERNAME")).strip()
     if not username:
         raise HevyError("Indicá el usuario con --username o la variable HEVY_USERNAME.")
     data = hevy_web.latest_workout(workout_id, username)
