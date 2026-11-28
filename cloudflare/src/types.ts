@@ -19,6 +19,8 @@ export interface Env {
   READ_API_AUTH?: string;
   CHART_UPLOAD_AUTH?: string;
   REPORT_SIGNING_KEY?: string;
+  HEVY_WEB_API_KEY?: string;
+  HEVY_USERNAME?: string;
 }
 
 export interface ExecutionContext {
