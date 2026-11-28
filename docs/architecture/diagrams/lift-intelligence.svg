@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1160" height="594" viewBox="0 0 1160 594" role="img" aria-labelledby="title description">
   <title id="title">Arquitectura del Fitness Report Agent</title>
-  <desc id="description">Entrenás y registrás la sesión en Hevy. Hevy envía el workoutId al Cloudflare Worker por webhook. El Worker consulta el detalle en la API oficial de Hevy y lo guarda en D1. El Fitness Report Agent consume la sesión del Worker y publica el reporte. Recibís por Gmail el enlace para abrir y revisar tu reporte en Lift Intelligence.</desc>
+  <desc id="description">La persona realiza su entrenamiento y usa Hevy como de costumbre. Hevy envía el workoutId al Cloudflare Worker por webhook. El Worker consulta el detalle en la API oficial de Hevy y lo guarda en D1. El Fitness Report Agent consume la sesión del Worker y publica el reporte. La persona recibe por Gmail un enlace al reporte de su entrenamiento.</desc>
 
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -29,7 +29,7 @@
     <path class="edge" d="M216 360v111"/>
     <path class="edge" d="M780 360v46q0 10-10 10H679q-10 0-10 10v45"/>
     <path class="edge" d="M548 515H428"/>
-    <path class="edge" d="M1101 77h24q10 0 10 10v479q0 10-10 10H238v-13"/>
+    <path class="edge" d="M238 559v17h887q10 0 10-10V87q0-10-10-10h-20"/>
   </g>
 
   <text class="edge-label" x="94" y="149">Aviso de sesión</text>
@@ -91,13 +91,13 @@
   <text class="small-title" x="611" y="511">Gmail</text>
   <text class="node-detail" x="611" y="537">Correo con enlace</text>
 
-  <text class="edge-label" x="619" y="64" text-anchor="middle">Registra el entrenamiento</text>
-  <text class="edge-label" x="1095" y="560" text-anchor="end">Consulta el reporte</text>
+  <text class="edge-label" x="619" y="64" text-anchor="middle">Realiza su entrenamiento</text>
+  <text class="edge-label" x="1095" y="560" text-anchor="end">Recibe el reporte del entrenamiento</text>
   <rect class="surface" x="809" y="33" width="292" height="88" rx="15"/>
   <g class="icon" transform="translate(831 60)">
     <circle cx="13" cy="6" r="5"/>
     <path d="M2 25v-2a11 11 0 0 1 22 0v2"/>
   </g>
   <text class="small-title" x="873" y="72">Persona que entrena</text>
-  <text class="node-detail" x="873" y="97">Registra y revisa su sesión</text>
+  <text class="node-detail" x="873" y="97">Usa Hevy como de costumbre</text>
 </svg>
