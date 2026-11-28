@@ -1,4 +1,4 @@
-"""Lift Intelligence V8 uses local fixtures, simulated model calls and simulated Gmail."""
+"""Lift Intelligence uses local fixtures, simulated model calls and simulated Gmail."""
 
 from copy import deepcopy
 from email import policy
@@ -283,13 +283,13 @@ class RunnerTest(unittest.TestCase):
         source.exercise_templates.return_value = [dict(value, id=key) for key, value in templates.items()]
         preview_dir = self.runner.data / "previews"
         with mock.patch.object(runner, "HevyClient", return_value=source), \
-                mock.patch.object(runner.presentation, "render_preview", return_value="<html>V8</html>") as render, \
+                mock.patch.object(runner.presentation, "render_preview", return_value="<html>Lift Intelligence</html>") as render, \
                 mock.patch.object(runner.cloud, "publish_report") as publish, \
                 mock.patch.object(runner.gmail, "send") as send:
             result = self.runner.run(workout["id"], dry_run=True, preview_dir=preview_dir, deterministic=True)
 
         self.assertEqual(result["analyzed"], [workout["id"]])
-        self.assertEqual((preview_dir / f"{workout['id']}.html").read_text(), "<html>V8</html>")
+        self.assertEqual((preview_dir / f"{workout['id']}.html").read_text(), "<html>Lift Intelligence</html>")
         self.assertEqual(render.call_args.args[2]["workout"]["id"], workout["id"])
         self.assertFalse(self.runner.ledger_path(workout["id"]).exists())
         publish.assert_not_called()

@@ -52,7 +52,7 @@ def main(argv=None):
     coach_parser = sub.add_parser("coach", help="Agente analista: informe por correo de cada entrenamiento nuevo.")
     coach_parser.add_argument("action", choices=("run", "preview", "validate", "email-test", "login", "gmail-auth",
                                                  "config", "status", "install", "uninstall"), help=(
-        "run: procesar lo pendiente; preview: abrir una vista local del reporte V8; login: Sign in with ChatGPT; "
+        "run: procesar lo pendiente; preview: abrir una vista local del reporte; login: Sign in with ChatGPT; "
         "gmail-auth: autorizar el envío; config: modelo, razonamiento y fecha de inicio; status; install/uninstall: "
         "ejecución automática con launchd."))
     coach_parser.add_argument("--workout", help="run: analizar y enviar un entrenamiento concreto de Hevy.")
@@ -67,7 +67,7 @@ def main(argv=None):
     coach_parser.add_argument("--fixture", choices=("synthetic", "b-lower"), default="synthetic",
                               help="preview/validate/email-test: fuente local de datos.")
     coach_parser.add_argument("--report-link-file", help="email-test: archivo privado con un enlace autorizado del reporte.")
-    coach_parser.add_argument("--analysis-file", help="preview/validate/email-test: comentario V8 guardado en JSON.")
+    coach_parser.add_argument("--analysis-file", help="preview/validate/email-test: comentario guardado en JSON.")
     coach_parser.add_argument("--out", help="preview/email-test: ruta del archivo HTML o EML.")
     coach_parser.add_argument("--deterministic", action="store_true", help="run: generar el informe sin llamar al modelo.")
     coach_parser.add_argument("--confirm-send", action="store_true",

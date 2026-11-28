@@ -1,4 +1,4 @@
-"""Structured analyst output and local V8 report validation."""
+"""Structured analyst output and local report validation."""
 
 import re
 from difflib import SequenceMatcher
@@ -7,7 +7,7 @@ from pathlib import Path
 from .evidence import REGISTRY
 
 
-INSTRUCTIONS = Path(__file__).with_name("workout-analyst-v8.md").read_text(encoding="utf-8")
+INSTRUCTIONS = Path(__file__).with_name("workout-analyst.md").read_text(encoding="utf-8")
 STRING = {"type": "string"}
 STRINGS = {"type": "array", "items": STRING}
 
@@ -116,7 +116,7 @@ def _evidence_ids(value):
 
 
 def normalize(report):
-    """Upgrade analyses saved by earlier V8 schemas: no per-metric trends, a removed hypertrophy section."""
+    """Upgrade analyses saved by earlier schemas: no per-metric trends, a removed hypertrophy section."""
     if not isinstance(report, dict):
         return report
     report = dict(report)

@@ -198,8 +198,8 @@ def validate(data, duration):
             or any(a >= b for a, b in zip(times, times[1:]))
             or data["min"] != min(rates) or data["max"] != max(rates) or data["sample_average"] != mean(rates)
             or any(model["summary"][k] != data[k] for k in ("min", "max", "calories"))):
-        raise ValueError("V8 cardiovascular metrics did not reconcile.")
+        raise ValueError("cardiovascular metrics did not reconcile.")
     for window in data["windows"]:
         stats = window_stats(samples, window["start"], window["end"], window["end"] == duration, 1)
         if stats is None or any(stats[key] != window[key] for key in stats):
-            raise ValueError("V8 cardiovascular window metrics did not reconcile.")
+            raise ValueError("cardiovascular window metrics did not reconcile.")

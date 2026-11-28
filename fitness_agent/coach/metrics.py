@@ -1,4 +1,4 @@
-"""Deterministic Lift Intelligence V8 analysis of official Hevy workout records."""
+"""Deterministic Lift Intelligence analysis of official Hevy workout records."""
 
 from collections import Counter, defaultdict
 from datetime import datetime
@@ -431,12 +431,12 @@ def validate(payload):
     exercises, totals = payload["exercises"], payload["summary"]
     workout = payload["workout"]
     if payload["analysis_version"] != VERSION or totals != summarize(exercises):
-        raise CoachError("V8 workout metrics did not reconcile.")
+        raise CoachError("workout metrics did not reconcile.")
     if not workout["duration"] > 0 or workout["duration"] != (
             timestamp(workout["end"]) - timestamp(workout["start"])).total_seconds():
-        raise CoachError("V8 workout duration did not reconcile.")
+        raise CoachError("workout duration did not reconcile.")
     if len({x["id"] for x in exercises}) != len(exercises) or sum(totals["muscles"].values()) != totals["working_sets"]:
-        raise CoachError("V8 exercise identities or set totals did not reconcile.")
+        raise CoachError("exercise identities or set totals did not reconcile.")
     for exercise in exercises:
         rows = exercise["rows"]
         ratio = matched_ratio(rows)
@@ -451,10 +451,10 @@ def validate(payload):
                 or any(slot(row["current"]) != slot(row["previous"])
                        or canonical_load(row["current"], model) != canonical_load(row["previous"], model)
                        or row["delta"] != row["current"]["reps"] - row["previous"]["reps"] for row in matched)):
-            raise CoachError("V8 set comparisons did not reconcile.")
+            raise CoachError("set comparisons did not reconcile.")
     try:
         cardiovascular.validate(payload["cardiovascular"], workout["duration"])
     except ValueError as error:
         raise CoachError(str(error)) from error
     if not isclose(totals["volume"], sum(item["volume"] for x in exercises for item in x["sets"])):
-        raise CoachError("V8 volume did not reconcile.")
+        raise CoachError("volume did not reconcile.")

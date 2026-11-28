@@ -9,7 +9,7 @@ from .private import CoachError
 
 
 B_LOWER_CAPTURE = Path("coach/llm-input-b-lower.json")
-B_LOWER_ANALYSIS = Path("coach/previews/b-lower-v8-analysis.json")
+B_LOWER_ANALYSIS = Path("coach/previews/b-lower-analysis.json")
 
 
 def capture_snapshot(workout, supplemental):
@@ -83,7 +83,7 @@ def saved_b_lower(data):
 
 
 def synthetic():
-    workout = {"id": "v8-synthetic", "title": "Synthetic Lower Session",
+    workout = {"id": "synthetic", "title": "Synthetic Lower Session",
                "start_time": "2026-11-24T15:00:00Z", "end_time": "2026-11-24T15:45:12Z", "exercises": [
                    {"exercise_template_id": "a", "title": "Front Squat (Barbell)", "sets": [
                        {"type": "warmup", "weight_kg": 20, "reps": 10},
@@ -96,7 +96,7 @@ def synthetic():
                    {"exercise_template_id": "c", "title": "Calf Raise (Machine)", "sets": [
                        {"type": "normal", "weight_kg": 52, "reps": 18}]},
                ]}
-    past = {"id": "v8-synthetic-previous", "start_time": "2026-11-17T15:00:00Z", "end_time": "2026-11-17T15:45:00Z",
+    past = {"id": "synthetic-previous", "start_time": "2026-11-17T15:00:00Z", "end_time": "2026-11-17T15:45:00Z",
             "exercises": [dict(exercise, sets=[
                 dict(item, reps=item["reps"] + (-2 if exercise["exercise_template_id"] == "a" else 1))
                 for item in exercise["sets"][:3 if exercise["exercise_template_id"] == "a" else 2]
@@ -109,14 +109,17 @@ def synthetic():
 
 def load(data, fixture, analysis_file=None):
     context = saved_b_lower(data) if fixture == "b-lower" else metrics.build(*synthetic())
-    if analysis_file is None and fixture == "b-lower" and (data / B_LOWER_ANALYSIS).is_file():
-        analysis_file = data / B_LOWER_ANALYSIS
+    if analysis_file is None and fixture == "b-lower":
+        for saved in (B_LOWER_ANALYSIS, Path("coach/previews/b-lower-v8-analysis.json")):
+            if (data / saved).is_file():
+                analysis_file = data / saved
+                break
     try:
         report = json.loads(analysis_file.read_text(encoding="utf-8")) if analysis_file else None
     except (OSError, ValueError):
-        raise CoachError("Could not load saved V8 analyst JSON.") from None
+        raise CoachError("Could not load saved analyst JSON.") from None
     if report is not None:
         errors = schema.validate(report, context)
         if errors:
-            raise CoachError("Saved V8 commentary did not validate. " + " ".join(errors))
+            raise CoachError("Saved commentary did not validate. " + " ".join(errors))
     return context, report
