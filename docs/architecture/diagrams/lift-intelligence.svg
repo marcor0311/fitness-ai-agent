@@ -77,7 +77,6 @@
   <text x="726" y="324" fill="#a9d3ff" font-size="17" font-weight="600">Python + LangGraph</text>
 
   <rect class="surface" x="53" y="475" width="371" height="84" rx="15"/>
-  <rect x="73" y="497" width="34" height="34" rx="9" fill="#e5f1ff"/>
   <g class="icon" transform="translate(79 503)">
     <rect width="22" height="21" rx="3"/>
     <path d="M0 5h22M4 16l4-4 4 2 6-5"/>
