@@ -42,7 +42,7 @@
   <text class="edge-label" x="230" y="416">Sirve el reporte privado</text>
   <text class="edge-label" x="791" y="400" text-anchor="middle">Envía el correo</text>
   <text class="edge-label" x="486" y="542" text-anchor="middle">Abre el enlace</text>
-  <text class="edge-label" x="818" y="594">Recibe su reporte</text>
+  <text class="edge-label" x="1105" y="594" text-anchor="end">Recibe su reporte</text>
 
   <rect class="surface" x="53" y="33" width="371" height="80" rx="15"/>
   <g class="icon" transform="translate(75 57)">
