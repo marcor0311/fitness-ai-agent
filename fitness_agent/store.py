@@ -132,6 +132,10 @@ class Store:
         row = self.db.execute("SELECT fingerprint, deleted_at FROM workouts WHERE id = ?", (wid,)).fetchone()
         if row and row["fingerprint"] == print_ and row["deleted_at"] is None:
             return "unchanged"
+        # Borrado en Hevy: un aviso viejo del webhook o un archivo local no lo revive. Solo la API oficial
+        # (source "hevy") confirma que sigue existiendo.
+        if row and row["deleted_at"] is not None and source != "hevy":
+            return "unchanged"
         with self.db:
             self.db.execute(
                 """INSERT INTO workouts (id, routine_id, title, start_time, end_time, updated_at, fingerprint, source,
