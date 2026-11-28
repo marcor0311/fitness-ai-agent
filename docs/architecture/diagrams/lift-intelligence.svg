@@ -1,86 +1,105 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="454" viewBox="0 0 960 454" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="378" viewBox="0 0 960 378" role="img" aria-labelledby="title description">
   <title id="title">Del entrenamiento al reporte</title>
-  <desc id="description">El usuario entrena y Hevy avisa al Cloudflare Worker, que recupera las métricas de la sesión. El Fitness Report Agent compara la sesión con el historial. La persona recibe por correo un enlace privado al reporte interactivo de Lift Intelligence.</desc>
+  <desc id="description">El usuario entrena y Hevy avisa al Cloudflare Worker al terminar la sesión. El Worker recupera las métricas de Hevy. El Fitness Report Agent compara la sesión con el historial y Gmail entrega el enlace privado al reporte interactivo de Lift Intelligence.</desc>
+
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="m1 1 7 4-7 4" fill="none" stroke="#4675ae" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="m1 1 7 4-7 4" fill="none" stroke="#386ca6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
     <style>
       text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
-      .card { fill: #fff; stroke: #c0d0e3; stroke-width: 1.5; }
-      .label { fill: #28578b; font-size: 15px; font-weight: 700; letter-spacing: 1.3px; }
-      .title { fill: #162a43; font-size: 22px; font-weight: 700; }
+      .stage { fill: #284f79; font-size: 14px; font-weight: 700; letter-spacing: 1.15px; }
+      .card { fill: #fff; stroke: #becfe3; stroke-width: 1.5; }
+      .report { fill: #eef6ff; stroke: #a8c5e6; stroke-width: 1.5; }
+      .agent { fill: #102d50; }
+      .title { fill: #162a43; font-size: 21px; font-weight: 700; letter-spacing: -.35px; }
       .copy { fill: #435b75; font-size: 16px; }
-      .edge { fill: none; stroke: #4675ae; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
-      .icon { fill: none; stroke: #2568b2; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .agent-title { fill: #fff; }
+      .agent-copy { fill: #e1eeff; }
+      .edge { fill: none; stroke: #386ca6; stroke-width: 2; stroke-linecap: round; marker-end: url(#arrow); }
       .handoff { fill: #315985; font-size: 14px; font-weight: 650; }
+      .icon { fill: none; stroke: #2568b2; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     </style>
   </defs>
 
+  <rect x="1" y="1" width="958" height="376" rx="22" fill="#f7faff" stroke="#c0d0e3" stroke-width="2"/>
 
-  <rect x="1" y="1" width="958" height="452" rx="22" fill="#f7faff" stroke="#c0d0e3" stroke-width="2"/>
-  <text class="label" x="30" y="45">ENTRENAMIENTO Y DATOS DE LA SESIÓN</text>
-  <text class="label" x="30" y="258">ANÁLISIS Y ENTREGA DEL REPORTE</text>
+  <text class="stage" x="32" y="38">ENTRENAMIENTO Y DATOS DE LA SESIÓN</text>
+  <text class="stage" x="32" y="220">ANÁLISIS Y ENTREGA DEL REPORTE</text>
 
   <g aria-hidden="true">
-    <path class="edge" d="M280 140h70"/>
-    <path class="edge" d="M605 140h70"/>
-    <path class="edge" d="M805 214v62"/>
-    <path class="edge" d="M680 353h-70"/>
-    <path class="edge" d="M355 353h-70"/>
+    <path class="edge" d="M278 112h75"/>
+    <path class="edge" d="M603 112h75"/>
+    <path class="edge" d="M805 164v75"/>
+    <path class="edge" d="M682 294h-75"/>
+    <path class="edge" d="M357 294h-75"/>
   </g>
-  <text class="handoff" x="642" y="126" text-anchor="middle">Avisa</text>
-  <text class="handoff" x="791" y="249" text-anchor="end">Datos de la sesión</text>
-  <text class="handoff" x="317" y="339" text-anchor="middle">Enlace</text>
+  <text class="handoff" x="642" y="98" text-anchor="middle">Avisa</text>
+  <text class="handoff" x="789" y="202" text-anchor="end">Datos de la sesión</text>
+  <text class="handoff" x="318" y="280" text-anchor="middle">Enlace</text>
 
-  <rect class="card" x="30" y="68" width="250" height="146" rx="15"/>
-  <g class="icon" transform="translate(45 85)">
-    <circle cx="12" cy="6" r="5"/><path d="M2 24v-1a10 10 0 0 1 20 0v1"/>
+  <g transform="translate(32 61)">
+    <rect class="card" width="246" height="103" rx="15"/>
+    <g class="icon" transform="translate(17 17)">
+      <circle cx="12" cy="6" r="5"/>
+      <path d="M2 24v-1a10 10 0 0 1 20 0v1"/>
+    </g>
+    <text class="title" x="56" y="37">Usuario entrena</text>
+    <text class="copy" x="17" y="66">Realiza su sesión de fuerza.</text>
   </g>
-  <text class="title" x="45" y="133" style="font-size:21px">Usuario entrena</text>
-  <text class="copy" x="45" y="159" style="font-size:16px">Realiza su sesión</text>
-  <text class="copy" x="45" y="178" style="font-size:16px">de fuerza.</text>
 
-  <rect class="card" x="355" y="68" width="250" height="146" rx="15"/>
-  <g class="icon" transform="translate(370 85)">
-    <rect x="4" width="16" height="24" rx="3"/><path d="M10 20h4"/>
+  <g transform="translate(357 61)">
+    <rect class="card" width="246" height="103" rx="15"/>
+    <g class="icon" transform="translate(17 17)">
+      <rect x="4" width="16" height="24" rx="3"/>
+      <path d="M10 20h4"/>
+    </g>
+    <text class="title" x="56" y="37">Hevy</text>
+    <text class="copy" x="17" y="66">Reúne series, cargas</text>
+    <text class="copy" x="17" y="87">y repeticiones.</text>
   </g>
-  <text class="title" x="370" y="133" style="font-size:21px">Hevy</text>
-  <text class="copy" x="370" y="159" style="font-size:16px">Reúne series, cargas</text>
-  <text class="copy" x="370" y="178" style="font-size:16px">y repeticiones.</text>
 
-  <rect class="card" x="680" y="68" width="250" height="146" rx="15"/>
-  <g class="icon" transform="translate(695 85)">
-    <path d="M6 21a6 6 0 0 1 0-12 8 8 0 0 1 15-1 7 7 0 0 1 0 13z"/>
+  <g transform="translate(682 61)">
+    <rect class="card" width="246" height="103" rx="15"/>
+    <g class="icon" transform="translate(17 17)">
+      <path d="M6 21a6 6 0 0 1 0-12 8 8 0 0 1 15-1 7 7 0 0 1 0 13z"/>
+    </g>
+    <text class="title" x="56" y="37">Cloudflare Worker</text>
+    <text class="copy" x="17" y="66">Recupera de Hevy</text>
+    <text class="copy" x="17" y="87">las métricas de la sesión.</text>
   </g>
-  <text class="title" x="695" y="133" style="font-size:21px">Cloudflare Worker</text>
-  <text class="copy" x="695" y="159" style="font-size:16px">Recupera de Hevy</text>
-  <text class="copy" x="695" y="178" style="font-size:16px">las métricas de la sesión.</text>
 
-  <rect fill="#102d50" x="680" y="281" width="250" height="146" rx="15"/>
-  <g fill="#7abbff" transform="translate(695 298)">
-    <rect y="17" width="7" height="10" rx="2"/>
-    <rect x="9" y="1" width="7" height="26" rx="2"/>
-    <rect x="18" y="10" width="7" height="17" rx="2"/>
+  <g transform="translate(682 243)">
+    <rect class="agent" width="246" height="103" rx="15"/>
+    <g fill="#7abbff" transform="translate(17 16)">
+      <rect y="17" width="7" height="10" rx="2"/>
+      <rect x="9" y="1" width="7" height="26" rx="2"/>
+      <rect x="18" y="10" width="7" height="17" rx="2"/>
+    </g>
+    <text class="title agent-title" x="56" y="37" style="font-size:19px">Fitness Report Agent</text>
+    <text class="copy agent-copy" x="17" y="66">Compara con tu historial</text>
+    <text class="copy agent-copy" x="17" y="87">y destaca tus avances.</text>
   </g>
-  <text class="title" x="695" y="346" style="fill:#fff;font-size:21px">Fitness Report Agent</text>
-  <text class="copy" x="695" y="372" style="fill:#e1eeff;font-size:16px">Compara la sesión con</text>
-  <text class="copy" x="695" y="391" style="fill:#e1eeff;font-size:16px">tu historial y destaca</text>
-  <text class="copy" x="695" y="410" style="fill:#e1eeff;font-size:16px">dónde progresaste.</text>
 
-  <rect class="card" x="355" y="281" width="250" height="146" rx="15"/>
-  <g class="icon" transform="translate(370 298)">
-    <rect y="1" width="25" height="20" rx="4"/><path d="m1 5 11.5 8L24 5"/>
+  <g transform="translate(357 243)">
+    <rect class="card" width="246" height="103" rx="15"/>
+    <g class="icon" transform="translate(17 17)">
+      <rect y="1" width="25" height="20" rx="4"/>
+      <path d="m1 5 11.5 8L24 5"/>
+    </g>
+    <text class="title" x="56" y="37">Gmail</text>
+    <text class="copy" x="17" y="66">Envía el enlace privado</text>
+    <text class="copy" x="17" y="87">al reporte.</text>
   </g>
-  <text class="title" x="370" y="346" style="font-size:21px">Gmail</text>
-  <text class="copy" x="370" y="372" style="font-size:16px">Envía el enlace</text>
-  <text class="copy" x="370" y="391" style="font-size:16px">privado al reporte.</text>
 
-  <rect class="card" x="30" y="281" width="250" height="146" rx="15"/>
-  <g class="icon" transform="translate(45 298)">
-    <rect width="24" height="22" rx="3"/><path d="M0 5h24M4 17l5-5 4 3 6-6"/>
+  <g transform="translate(32 243)">
+    <rect class="report" width="246" height="103" rx="15"/>
+    <g class="icon" transform="translate(17 17)">
+      <rect width="24" height="22" rx="3"/>
+      <path d="M0 5h24M4 17l5-5 4 3 6-6"/>
+    </g>
+    <text class="title" x="56" y="37">Lift Intelligence</text>
+    <text class="copy" x="17" y="66">Muestra tu progreso</text>
+    <text class="copy" x="17" y="87">en un reporte interactivo.</text>
   </g>
-  <text class="title" x="45" y="346" style="font-size:21px">Lift Intelligence</text>
-  <text class="copy" x="45" y="372" style="font-size:16px">Muestra tu progreso</text>
-  <text class="copy" x="45" y="391" style="font-size:16px">en un reporte interactivo.</text>
 </svg>
