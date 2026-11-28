@@ -1,0 +1,249 @@
+<style>
+#__ID__ {
+    --muted:#8e8e93; --edge:#38383a; --area:#ea5a50; --bar:#2c2c2e; --bar-on:#7d7d82; --band:#1c1c1e;
+    background:#000; color:#fff; color-scheme:dark; padding-bottom:24px; box-sizing:border-box;
+    font:16px/1.25 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+    -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums;
+}
+#__ID__ * {box-sizing:border-box}
+#__ID__ h2, #__ID__ h3, #__ID__ p, #__ID__ dl, #__ID__ dd {margin:0}
+#__ID__ [hidden] {display:none !important}
+#__ID__ .nav {height:56px; display:grid; place-items:center; font-size:17px; font-weight:600}
+#__ID__ .head {padding:8px 16px 0}
+#__ID__ .exercise {display:flex; align-items:center; gap:8px; min-height:26px; color:var(--muted); font-size:17px}
+#__ID__ .thumb {flex:none; display:grid; place-items:center; width:26px; height:26px; border-radius:50%;
+    overflow:hidden; background:#fff; color:#000; font-size:12px; font-weight:600}
+#__ID__ .thumb img {display:block; width:100%; height:100%; object-fit:cover}
+#__ID__ .reading {margin-top:6px; font-size:22px; font-weight:600; white-space:nowrap}
+#__ID__ .reading span {font-size:17px; font-weight:400; color:#a1a1a6}
+#__ID__ .chart {display:grid; grid-template-columns:38px minmax(0,1fr); margin-top:20px}
+#__ID__ .axis {position:relative; height:250px; color:var(--muted); font-size:13px}
+#__ID__ .axis span {position:absolute; left:8px; transform:translateY(-50%)}
+#__ID__ .scroller {overflow-x:auto; overflow-y:hidden; scrollbar-width:none; overscroll-behavior-x:contain}
+#__ID__ .scroller::-webkit-scrollbar {display:none}
+#__ID__ .canvas {position:relative; height:334px}
+#__ID__ .rule {position:absolute; top:0; width:1px; height:330px;
+    background:repeating-linear-gradient(to bottom,#48484a 0 3px,transparent 3px 7px)}
+#__ID__ .edge {position:absolute; left:0; right:0; height:1px; background:var(--edge)}
+#__ID__ .plot {position:absolute; left:0; top:0; height:250px; cursor:crosshair; touch-action:pan-y; user-select:none}
+#__ID__ .plot:focus-visible {outline:2px solid #fff; outline-offset:2px}
+#__ID__ .plot svg {display:block; width:100%; height:100%; pointer-events:none}
+#__ID__ .cursor {position:absolute; top:2px; bottom:2px; width:2px; margin-left:-1px; border-radius:1px;
+    background:#fff; pointer-events:none}
+#__ID__ .dot {position:absolute; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%;
+    background:#e5453c; box-shadow:0 0 0 6px rgba(170,40,40,.6); pointer-events:none}
+#__ID__ .bars span {position:absolute; top:259px; height:5px; border-radius:3px; background:var(--bar)}
+#__ID__ .bars span.on {background:var(--bar-on)}
+#__ID__ .icons button {position:absolute; top:281px; width:26px; height:26px; padding:0; border:0; border-radius:50%;
+    transform:translateX(-50%); cursor:pointer}
+#__ID__ .icons button:focus-visible {outline:2px solid #fff; outline-offset:2px}
+#__ID__ .ticks span {position:absolute; top:312px; margin-left:5px; color:var(--muted); font-size:13px; white-space:nowrap}
+#__ID__ .band {height:16px; margin-top:8px; background:var(--band)}
+#__ID__ .summary {padding:24px 16px 0}
+#__ID__ h3 {font-size:22px; font-weight:700}
+#__ID__ dl {display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:20px}
+#__ID__ .card {min-height:78px; padding:16px 17px 14px; border:1.5px solid #3a3a3c; border-radius:16px}
+#__ID__ dt {font-size:17px}
+#__ID__ dd {display:flex; align-items:center; gap:3px; margin-top:4px; font-size:22px; font-weight:700}
+#__ID__ dd svg {flex:none}
+</style>
+<section id="__ID__" aria-label="Frecuencia cardíaca del entrenamiento">
+    <h2 class="nav">Frecuencia cardíaca</h2>
+    <div class="head" aria-live="polite">
+        <p class="exercise" data-exercise><span class="thumb" data-thumb></span><span data-name></span></p>
+        <p class="reading"><strong data-range></strong> <span data-minute></span></p>
+    </div>
+    <div class="chart">
+        <div class="axis" data-axis aria-hidden="true"></div>
+        <div class="scroller" data-scroller>
+            <div class="canvas" data-canvas>
+                <div data-rules aria-hidden="true"></div>
+                <div class="edge" style="top:0" aria-hidden="true"></div>
+                <div class="edge" style="top:249px" aria-hidden="true"></div>
+                <div class="plot" data-plot tabindex="0" role="slider" aria-label="Instante del entrenamiento"
+                     aria-valuemin="0">
+                    <svg aria-hidden="true"><path data-area fill="#ea5a50"></path></svg>
+                    <div class="cursor" data-cursor></div><div class="dot" data-dot></div>
+                </div>
+                <div class="bars" data-bars aria-hidden="true"></div>
+                <div class="icons" data-icons></div>
+                <div class="ticks" data-ticks aria-hidden="true"></div>
+            </div>
+        </div>
+    </div>
+    <div class="band"></div>
+    <div class="summary">
+        <h3>Resumen</h3>
+        <dl>
+            <div class="card"><dt>Promedio bpm</dt><dd data-average></dd></div>
+            <div class="card"><dt>Calorías</dt><dd><svg width="18" height="22" viewBox="0 0 18 22" aria-hidden="true">
+                <path d="M9 1C10 5 16 8 16 14a7 7 0 0 1-14 0c0-3 1.5-5 3-6.5C5.5 10 7 11 8 11 7 7 8 3.5 9 1Z" fill="#f7931e"/>
+                <path d="M9 12.5c1.2 1.6 2.4 2.6 2.4 4.2a2.4 2.4 0 0 1-4.8 0c0-1.6 1.2-2.6 2.4-4.2Z" fill="#000"/>
+            </svg><span data-calories></span></dd></div>
+            <div class="card"><dt>Mín. bpm</dt><dd data-min></dd></div>
+            <div class="card"><dt>Máx. bpm</dt><dd data-max></dd></div>
+        </dl>
+    </div>
+</section>
+<script>
+(() => {
+    const root = document.getElementById('__ID__');
+    const model = __DATA__;
+    const get = name => root.querySelector('[data-' + name + ']');
+    // Medidas de la pantalla de Hevy en puntos: 16 por minuto, 250 de alto y la escala fija a la izquierda.
+    const PLOT_HEIGHT = 250, PER_MINUTE = 16, RIGHT_PAD = 40, NEAR_SECONDS = 5;
+    const {duration, samples, exercises, summary} = model;
+    const times = samples.map(([second]) => second);
+    const spread = Math.max(summary.max - summary.min, 1);
+    const yLow = summary.min - spread * .03, yHigh = summary.max + spread * .08;
+    const y = bpm => PLOT_HEIGHT * (yHigh - bpm) / (yHigh - yLow);
+    const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
+    const element = (tag, className, content) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (content !== undefined) node.textContent = content;
+        return node;
+    };
+    const scroller = get('scroller'), plot = get('plot');
+    let width = 0, selected = times[0], shown = null;
+    const x = second => width * second / duration;
+
+    function thumbnail(holder, exercise) {
+        const initial = () => holder.replaceChildren(exercise.title.trim().charAt(0).toUpperCase());
+        if (!exercise.thumbnail) return initial();
+        const image = new Image();
+        image.alt = '';
+        image.onerror = initial;
+        image.src = exercise.thumbnail;
+        holder.replaceChildren(image);
+    }
+
+    get('average').textContent = summary.average;
+    get('calories').textContent = summary.calories == null ? '—' : summary.calories + ' kcal';
+    get('min').textContent = summary.min;
+    get('max').textContent = summary.max;
+    for (const bpm of [summary.min, Math.round((summary.min + summary.max) / 2), summary.max]) {
+        const label = element('span', '', bpm);
+        label.style.top = y(bpm) + 'px';
+        get('axis').append(label);
+    }
+    plot.setAttribute('aria-valuemax', Math.round(duration));
+
+    const bars = exercises.map(() => get('bars').appendChild(element('span')));
+    const icons = exercises.map(exercise => {
+        const button = element('button', 'thumb');
+        button.type = 'button';
+        button.title = exercise.title;
+        button.setAttribute('aria-label', 'Ir a ' + exercise.title);
+        thumbnail(button, exercise);
+        button.addEventListener('click', () => select((exercise.start + exercise.end) / 2, true));
+        return get('icons').appendChild(button);
+    });
+
+    function layout() {
+        const available = scroller.clientWidth || 320;
+        width = Math.max(available - RIGHT_PAD, duration / 60 * PER_MINUTE);
+        get('canvas').style.width = width + RIGHT_PAD + 'px';
+        plot.style.width = width + 'px';
+        const points = samples.map(([second, bpm]) => x(second).toFixed(1) + ' ' + y(bpm).toFixed(1));
+        get('area').setAttribute('d', 'M' + x(times[0]).toFixed(1) + ' ' + PLOT_HEIGHT + ' L' + points.join(' L') +
+            ' L' + x(times.at(-1)).toFixed(1) + ' ' + PLOT_HEIGHT + ' Z');
+        const rules = [], ticks = [];
+        for (let minute = 0; minute * 60 <= duration; minute += 5) {
+            const rule = element('div', 'rule');
+            rule.style.left = x(minute * 60) + 'px';
+            rules.push(rule);
+            const tick = element('span', '', minute + ' min');
+            tick.style.left = x(minute * 60) + 'px';
+            ticks.push(tick);
+        }
+        get('rules').replaceChildren(...rules);
+        get('ticks').replaceChildren(...ticks);
+        exercises.forEach((exercise, index) => {
+            const left = x(exercise.start) + (index ? 2 : 0);
+            bars[index].style.left = left + 'px';
+            bars[index].style.width = Math.max(x(exercise.end) - 2 - left, 4) + 'px';
+            icons[index].style.left = x((exercise.start + exercise.end) / 2) + 'px';
+        });
+        select(selected);
+    }
+
+    // Lectura en el instante: interpolación lineal entre las dos muestras vecinas, y el rango con las
+    // mediciones a menos de 5 s, como el «143 - 143 bpm» del móvil.
+    function readingAt(second) {
+        const right = Math.max(times.findIndex(time => time >= second), 0);
+        let bpm = samples[right][1];
+        if (right > 0 && times[right] !== second) {
+            const [start, startBpm] = samples[right - 1], [end, endBpm] = samples[right];
+            bpm = startBpm + (endBpm - startBpm) * (second - start) / (end - start);
+        }
+        const values = [Math.round(bpm)].concat(
+            samples.filter(([time]) => Math.abs(time - second) <= NEAR_SECONDS).map(([, rate]) => rate));
+        return {bpm, low:Math.min(...values), high:Math.max(...values)};
+    }
+
+    function exerciseAt(second) {
+        const distance = exercise => Math.max(exercise.start - second, second - exercise.end, 0);
+        return exercises.reduce((best, exercise) =>
+            best === null || distance(exercise) < distance(best) ? exercise : best, null);
+    }
+
+    function select(second, reveal = false) {
+        selected = clamp(second, times[0], times.at(-1));
+        const reading = readingAt(selected);
+        const exercise = exerciseAt(selected);
+        const minute = Math.round(selected / 60);
+        get('exercise').hidden = !exercise;
+        if (exercise && exercise !== shown) {
+            thumbnail(get('thumb'), exercise);
+            get('name').textContent = exercise.title;
+        }
+        shown = exercise;
+        get('range').textContent = reading.low + ' - ' + reading.high + ' bpm';
+        get('minute').textContent = 'en el minuto ' + minute;
+        bars.forEach((bar, index) => bar.classList.toggle('on', exercises[index] === exercise));
+        get('cursor').style.left = x(selected) + 'px';
+        get('dot').style.left = x(selected) + 'px';
+        get('dot').style.top = y(reading.bpm) + 'px';
+        plot.setAttribute('aria-valuenow', Math.round(selected));
+        plot.setAttribute('aria-valuetext', Math.round(reading.bpm) + ' bpm en el minuto ' + minute +
+            (exercise ? ', ' + exercise.title : ''));
+        const left = x(selected), view = scroller.scrollLeft;
+        if (reveal && (left < view + 24 || left > view + scroller.clientWidth - 24)) {
+            scroller.scrollLeft = left - scroller.clientWidth / 2;
+        }
+    }
+
+    // Con mouse la gráfica sigue al puntero. Con dedo o lápiz se toca y se arrastra; el desplazamiento
+    // horizontal se hace desde las barras, íconos y minutos de abajo.
+    let dragging = null;
+    const pick = event => select((event.clientX - plot.getBoundingClientRect().left) / width * duration);
+    plot.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        dragging = event.pointerId;
+        plot.setPointerCapture(event.pointerId);
+        pick(event);
+    });
+    plot.addEventListener('pointermove', event => {
+        if (event.pointerType === 'mouse' || event.pointerId === dragging) pick(event);
+    });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        plot.addEventListener(type, () => { dragging = null; });
+    }
+    plot.addEventListener('keydown', event => {
+        const before = times.filter(time => time < selected - 1e-6).at(-1);
+        const after = times.find(time => time > selected + 1e-6);
+        const target = {
+            ArrowLeft:event.shiftKey ? selected - 60 : before, ArrowDown:before,
+            ArrowRight:event.shiftKey ? selected + 60 : after, ArrowUp:after,
+            Home:times[0], End:times.at(-1),
+        }[event.key];
+        if (!(event.key in {ArrowLeft:1, ArrowRight:1, ArrowUp:1, ArrowDown:1, Home:1, End:1})) return;
+        event.preventDefault();
+        if (target !== undefined) select(target, true);
+    });
+
+    new ResizeObserver(layout).observe(scroller);
+    layout();
+})();
+</script>

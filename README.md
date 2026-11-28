@@ -53,7 +53,7 @@ Para descargar los entrenamientos que recibió el webhook:
 python3 -m fitness_agent pull
 ```
 
-Lee `READ_API_AUTH` del entorno o de `data/cloudflare-private.json`. Agrega los entrenamientos a `data/cloud-workouts.json` por ID y guarda el cursor en `data/cloud-cursor.json` solo después de escribirlos; si se interrumpe, la siguiente ejecución repite la página sin duplicar. `CLOUD_API_URL` permite usar otro Worker.
+Lee `READ_API_AUTH` del entorno o de `.env`. Agrega los entrenamientos a `data/cloud-workouts.json` por ID y guarda el cursor en `data/cloud-cursor.json` solo después de escribirlos; si se interrumpe, la siguiente ejecución repite la página sin duplicar. `CLOUD_API_URL` permite usar otro Worker.
 
 ## Reporte por entrenamiento
 
@@ -66,16 +66,31 @@ Genera `data/reports/<id>.md` y `.json` con la estructura de [docs/draft.md](doc
 
 Cada reporte guarda la versión del análisis y una huella del entrenamiento: repetir el comando no lo duplica, y se regenera solo si Hevy muestra una edición o cambia la versión. `--force` lo regenera igualmente. Si un entrenamiento recibido ya no está en Hevy, el reporte lo indica.
 
-## Lift Intelligence V8
+## Lift Intelligence V8 por correo
 
-El Worker guarda reportes y gráficas en D1 y devuelve un enlace firmado a la vista React. Para abrir una muestra sintética de forma local:
+El Worker recibe y guarda entrenamientos nuevos aunque la Mac esté apagada. El coach local calcula las métricas, valida el comentario de ChatGPT y publica el reporte privado en Cloudflare. Gmail envía un enlace al mismo reporte React que genera la vista previa. El informe puede mostrar la gráfica original de pulso cuando hay una captura local del entrenamiento.
+
+Instalá las dependencias desde la raíz. Configurá `READ_API_AUTH`, `CHART_UPLOAD_AUTH`, `GMAIL_CLIENT_ID` y `GMAIL_CLIENT_SECRET` en `.env` según [el ejemplo](.env.example).
 
 ```sh
 npm ci --prefix frontend
-npm --prefix frontend run dev
+python3.12 -m venv .venv
+.venv/bin/pip install -r requirements-agent.txt
+.venv/bin/python -m fitness_agent coach login
+.venv/bin/python -m fitness_agent coach gmail-auth
 ```
 
-[Frontend](frontend/README.md) · [API del Worker](docs/integrations/worker.md)
+```sh
+.venv/bin/python -m fitness_agent coach preview --fixture b-lower --no-browser --out /tmp/b-lower-v8.html
+.venv/bin/python -m fitness_agent coach run --workout <ID> --dry-run --deterministic
+.venv/bin/python -m fitness_agent coach status
+```
+
+El comando `preview` sin fixture usa datos sintéticos. Con `--fixture b-lower` lee una captura privada en `data/coach/llm-input-b-lower.json`. `coach run --dry-run` genera HTML local con la misma vista que el enlace firmado. Para conservar pulso de un entrenamiento, ejecutá `heart-rate <ID> --username <usuario>` mientras siga siendo el último del perfil público. Para ese comando, configurá `HEVY_WEB_API_KEY` con el identificador del cliente público de Hevy Web. El orden real de ejercicios requiere marcas de fin de serie. El coach aprovecha las capturas anteriores que ya están en `data/heart-rate/`.
+
+Después de comprobar el Worker y Gmail, `coach install` configura un LaunchAgent que ejecuta el coach al iniciar sesión y cada cinco minutos. `data/coach/<id>.json` registra el contexto, el comentario validado y el estado de entrega. `analyzed` permite reintentar un fallo confirmado. `sent`, `sending` y `uncertain` evitan otro envío automático. Las credenciales y las sesiones OAuth quedan en `.env`, excluido de Git. Los comandos `coach login` y `coach gmail-auth` guardan las sesiones y el coach actualiza los tokens al renovarlos. Para importar un token autorizado con `gmail.send`, usá `coach config --gmail-token-file <ruta>`.
+
+[Arquitectura](docs/architecture/overview.md) · [Hevy pública e interna](docs/integrations/hevy.md) · [Operación](docs/operations/runbook.md)
 
 ## Cambiar una rutina con respaldo
 
@@ -164,11 +179,11 @@ Usá Node.js 22.18 o posterior para compilar y probar el frontend y el Worker.
 npm ci --prefix frontend
 npm ci --prefix cloudflare
 npm --prefix frontend run build:gym
-python3 -m unittest discover -s tests -v
+.venv/bin/python -m unittest discover -s tests -v
 npm --prefix cloudflare test
 npm --prefix frontend test
 npm --prefix cloudflare run typecheck
 npm --prefix frontend run build:report
 ```
 
-Las pruebas cubren paginación, autenticación sin exposición de claves, reintentos, selección de rutinas, fechas, asociaciones ambiguas, exclusión de calentamientos, preferencias, descarga desde Cloudflare, reportes, cambios de rutina, reportes privados y enlaces firmados, inventario, clasificación de máquinas, espacio 3D y grafo de cercanía, con respuestas simuladas. Para verificar acceso real a tu cuenta hace falta configurar la credencial.
+Las pruebas cubren paginación, autenticación sin exposición de claves, reintentos, selección de rutinas, fechas, asociaciones ambiguas, exclusión de calentamientos, preferencias, descarga desde Cloudflare, reportes, cambios de rutina, agente analista (grafo, validación, reintentos, idempotencia del correo y HTML), inventario, clasificación de máquinas, espacio 3D y grafo de cercanía, con respuestas simuladas. Para verificar acceso real a tu cuenta hace falta configurar la credencial.

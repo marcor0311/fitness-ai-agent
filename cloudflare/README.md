@@ -1,9 +1,9 @@
 # Worker de entrenamientos y reportes
 
-El Worker usa Cloudflare Workers y D1. Recibe el webhook personal de Hevy, guarda el evento antes de responder y consulta el detalle en segundo plano. El cron recupera eventos pendientes y reservas vencidas. También almacena reportes y gráficas y sirve la aplicación React que abren los enlaces firmados.
+El Worker usa Cloudflare Workers y D1. Recibe el webhook personal de Hevy, guarda el evento antes de responder y consulta el detalle en segundo plano. El cron recupera eventos pendientes y reservas vencidas. También publica el reporte React que abre el enlace de Gmail. La generación del análisis y el envío por Gmail se ejecutan en la Mac.
 
 - [API del Worker](../docs/integrations/worker.md)
-- [Integración con Hevy](../docs/integrations/hevy.md)
+- [Hevy pública e interna](../docs/integrations/hevy.md)
 - [Arquitectura](../docs/architecture/overview.md)
 
 ## Desarrollo local
@@ -38,7 +38,7 @@ Reutilizá la base D1 configurada en `wrangler.jsonc` si pertenece al Worker que
 | `CHART_UPLOAD_AUTH` | Encabezado `Authorization` independiente para publicar gráficas y reportes. |
 | `REPORT_SIGNING_KEY` | Secreto aleatorio independiente de al menos 32 caracteres. |
 
-Configurá los secretos con `npx wrangler secret put <NOMBRE>` o en Cloudflare. El CLI local lee `READ_API_AUTH` del entorno o del archivo privado `data/cloudflare-private.json`. `CLOUD_API_URL` selecciona el Worker. La clave de firma queda en Cloudflare.
+Configurá los secretos con `npx wrangler secret put <NOMBRE>` o en Cloudflare. El coach local necesita los encabezados de lectura y publicación, en el archivo `.env` de la raíz o por variables de entorno. `CLOUD_API_URL` selecciona el Worker. La clave de firma queda en Cloudflare.
 
 Para una publicación aprobada, aplicá las migraciones pendientes con `npm run db:remote` y desplegá con `npm run deploy`. Conservá los archivos de migración ya aplicados. En la configuración de desarrollador de Hevy, suscribí la URL HTTPS del Worker terminada en `/webhooks/hevy` con `HEVY_WEBHOOK_AUTH`. Verificá `/health` y el flujo de recepción desde el [runbook](../docs/operations/runbook.md).
 

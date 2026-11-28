@@ -14,9 +14,8 @@ from ..runtime import private_write
 
 
 def setup():
-    path = runtime.ROOT / ".env"
-    if path.exists():
-        raise HevyError("Ya existe .env. Editalo localmente si necesitás reemplazar la clave.")
+    if runtime.credential("HEVY_API_KEY").strip():
+        raise HevyError("HEVY_API_KEY ya está configurada. Editá .env si necesitás reemplazarla.")
     if not sys.stdin.isatty():
         raise HevyError("Ejecutá setup en una terminal interactiva para ocultar la clave.")
     print("Generá tu API key en https://hevy.com/settings?developer")
@@ -26,7 +25,7 @@ def setup():
         raise HevyError("La clave está vacía o contiene espacios.")
     # Validar la credencial antes de guardarla, sin imprimir datos de la cuenta.
     HevyClient(key).routines()
-    private_write(path, f"HEVY_API_KEY={key}\n")
+    runtime.save_credentials(HEVY_API_KEY=key)
     print("Credencial validada y guardada. Ejecutá: python3 -m fitness_agent sync")
 
 

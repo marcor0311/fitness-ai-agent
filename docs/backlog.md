@@ -21,6 +21,7 @@
 - [ ] Dibujar la forma real del gimnasio actual, ubicar sus máquinas y anotar su ocupación habitual.
 - [x] Grafo de cercanía: `gym graph`, con metros por rutina y orden propuesto.
 - [x] Recorrido 3D por rutina: `gym path`, página aparte de solo lectura con el orden actual, la propuesta y el camino por las puertas.
-- [ ] Elegir modelo, entorno y presupuesto para completar la interpretación y las próximas acciones del reporte.
-- [ ] Elegir el canal de aviso (app, Telegram o Gmail API) y dónde se consultan los reportes.
-- [ ] Decidir si los reportes se generan en la nube y cómo llegan historial, rutinas y preferencias.
+- [x] Modelo, entorno y presupuesto: LangGraph en la Mac con Sign in with ChatGPT (plan del usuario, sin API key): `coach run`.
+- [x] Canal de aviso: correo por Gmail API con enlace firmado al reporte V8 servido por el Worker.
+- [ ] Probar `coach login`, `coach gmail-auth` y un `coach run --workout <ID> --dry-run` real; luego `coach install`.
+- [x] Los informes se generan en la Mac (Sign in with ChatGPT no admite alojarlo en la nube); el Worker recibe y sirve reportes. El agente lee el entrenamiento, el historial y los metadatos desde la API oficial de Hevy.

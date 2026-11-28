@@ -30,7 +30,7 @@ Use one continuous canvas with a maximum report width of 720px. Align headings, 
   | Still uncertain, keep watching | Secondary gray | eye, search, scan, microscope, flask, lightbulb, compass, focus, crosshair, flag, map-pin, book-open, neural-brain |
   | Plain session fact | Interactive blue | timer, calendar, gauge, chart-bars, chart-line, dumbbell, leaf |
 
-  The report maps icons to colors in `verdictTone` in `frontend/src/model.ts`.
+  The mapping lives in `verdictTone` (frontend/src/model.ts) and `VERDICT_ICON_TONES` (fitness_agent/coach/schema.py).
 
 Use spacing rather than repeated outlines. Major sections: 48–56px vertical spacing (45px on mobile). Subsections: 24–32px. Labels and related data: 6–12px. Paragraph line height: 1.55–1.6. Desktop horizontal padding 32px, mobile padding 22px (15px at 360px or narrower). Verdict cards: 22px radius, 24–26px padding, 12px gaps; 18px radius on mobile. No shadows, glass backgrounds, oversized decorative pills or gradients on cards. The preserved verdict orb is the only decorative artwork. A restrained area fill in a chart is allowed for data emphasis.
 

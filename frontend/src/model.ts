@@ -29,6 +29,7 @@ export const domain = (values:MaybeNumber[], minimum=20) => Math.max(minimum,Mat
  * gain = green (progress or a verified win), decline = red (a matched drop),
  * health = Health pink (cardiac observations), breadth = gold (progress spread across lifts or held steady),
  * watch = neutral gray (still uncertain, keep observing), info = blue (session facts such as time or volume).
+ * Keep in sync with VERDICT_ICON_TONES in fitness_agent/coach/schema.py.
  */
 export type VerdictTone = 'gain' | 'decline' | 'health' | 'breadth' | 'watch' | 'info';
 const VERDICT_TONE_ICONS: Record<VerdictTone, string[]> = {

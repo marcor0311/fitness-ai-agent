@@ -5,9 +5,8 @@
 - [Operación](operations/runbook.md): comandos y qué revisar cuando falta un entrenamiento.
 - [Pendientes](backlog.md): siguientes pasos con un resultado comprobable.
 - [Borrador de posibles agentes](draft.md): candidatos, alcance propuesto y decisiones abiertas antes de implementar.
-- [Integración con Hevy](integrations/hevy.md) documenta los endpoints de la API pública que usa el proyecto.
+- [Integración con Hevy](integrations/hevy.md) documenta las rutas públicas y las lecturas de Hevy Web.
 - [API del Worker y del gimnasio](integrations/worker.md) describe las rutas, el acceso y los formatos.
-- [Documentación oficial de la API de Hevy](https://api.hevyapp.com/docs/)
 
 ## Criterio para documentar
 
