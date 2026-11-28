@@ -7,6 +7,10 @@
 
 ## Del entrenamiento al reporte
 
+![Diagrama anterior del flujo entre Hevy, el Worker, el agente, Gmail y el reporte de Lift Intelligence.](docs/architecture/diagrams/lift-intelligence-previous.svg)
+
+### Propuesta horizontal
+
 ![De izquierda a derecha, entrenás con Hevy, Cloudflare recupera la sesión, el agente analiza tu rendimiento y Gmail te entrega el enlace a tu reporte en Lift Intelligence.](docs/architecture/diagrams/lift-intelligence.svg)
 
 El flujo empieza cuando terminás de entrenar y termina cuando abrís tu reporte. Las líneas punteadas muestran cómo el agente publica el análisis y el Worker sirve la vista privada. [Detalles de arquitectura](docs/architecture/overview.md)
