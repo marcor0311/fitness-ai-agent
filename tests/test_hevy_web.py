@@ -8,7 +8,7 @@ from urllib.error import HTTPError
 
 from fitness_agent.heart_rate import chart_model
 from fitness_agent.hevy import HevyError, NotFound
-from fitness_agent.hevy_web import NotLatest, latest_workout, public_profile
+from fitness_agent.hevy_web import NotLatest, latest_workout, public_profile, public_workout
 
 
 WORKOUT_ID = "AAAAAAAA-0000-4000-8000-000000000001"
@@ -47,6 +47,40 @@ class FakeOpener:
         if self.status != 200:
             raise HTTPError(request.full_url, self.status, "error", {}, BytesIO(b"{}"))
         return BytesIO(json.dumps(self.payload).encode())
+
+
+class CaseOpener:
+    """Hevy Web solo encuentra el ID con la capitalización con que se creó el entrenamiento."""
+
+    def __init__(self, stored_id):
+        self.stored_id, self.requests = stored_id, []
+
+    def open(self, request, timeout):
+        self.requests.append(request.full_url)
+        if not request.full_url.endswith(f"/workout/{self.stored_id}"):
+            raise HTTPError(request.full_url, 404, "not found", {}, BytesIO(b""))
+        return BytesIO(json.dumps(workout()).encode())
+
+
+class PublicWorkoutTest(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(patch.dict(os.environ, {"HEVY_WEB_API_KEY": "synthetic-web-client"}))
+
+    def test_uppercase_id_needs_one_request(self):
+        opener = CaseOpener(WORKOUT_ID.upper())
+        public_workout(WORKOUT_ID.lower(), opener)
+        self.assertEqual(len(opener.requests), 1)
+
+    def test_lowercase_id_is_tried_after_a_404(self):
+        opener = CaseOpener(WORKOUT_ID.lower())
+        public_workout(WORKOUT_ID.lower(), opener)
+        self.assertEqual([url.rsplit("/", 1)[1] for url in opener.requests], [WORKOUT_ID.upper(), WORKOUT_ID.lower()])
+
+    def test_missing_in_both_cases_is_not_found(self):
+        opener = CaseOpener("other")
+        with self.assertRaises(NotFound):
+            public_workout(WORKOUT_ID, opener)
+        self.assertEqual(len(opener.requests), 2)
 
 
 class LatestWorkoutTest(unittest.TestCase):
