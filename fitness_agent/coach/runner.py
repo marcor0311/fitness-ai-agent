@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import re
 
-from .. import cloud
+from .. import cloud, store
 from ..workout import key
 from ..hevy import HevyClient, HevyError
 from ..review import load_preferences, timestamp
@@ -32,6 +32,19 @@ class Runner:
         self.folder = self.data / "coach"
         self.load_key, self.load_read_auth = load_key, load_read_auth
         self.load_report_auth = load_report_auth
+        self._db = None
+
+    @property
+    def db(self):
+        """Copia local completa (data/fitness.db): historial, catálogo, pulso, reportes y entregas."""
+        if self._db is None:
+            self._db = store.Store(self.data / "fitness.db")
+        return self._db
+
+    def close(self):
+        if self._db is not None:
+            self._db.close()
+            self._db = None
 
     def ledger_path(self, workout_id):
         if not re.fullmatch(r"[A-Za-z0-9-]+", workout_id):
@@ -43,6 +56,20 @@ class Runner:
 
     def save(self, workout_id, entry):
         self.write(self.ledger_path(workout_id), json.dumps(entry, ensure_ascii=False, indent=2) + "\n")
+        self.record(workout_id, entry)
+
+    def record(self, workout_id, entry):
+        """Refleja en SQLite la versión del reporte y el estado de entrega que guarda el registro."""
+        context = entry.get("context")
+        if isinstance(context, dict) and "workout" in context:
+            stored = self.db.workout(workout_id)
+            self.db.add_report(workout_id, context, entry.get("report"), entry.get("meta"),
+                               routine_id=stored.get("routine_id") if stored else None,
+                               created_at=entry.get("analyzed_at"))
+        if entry.get("status") in store.DELIVERY_STATES:
+            self.db.set_delivery(workout_id, entry["status"], failures=entry.get("failures"),
+                                 last_error=entry.get("last_error"),
+                                 gmail_message_id=entry.get("gmail_message_id"))
 
     def since(self):
         value = settings().get("since")
@@ -66,9 +93,19 @@ class Runner:
             result.append(workout)
         return result
 
+    def capture(self, workout_id):
+        """Captura de Hevy Web guardada: primero SQLite, luego el archivo, que se copia a la base."""
+        stored = self.db.heart_rate(workout_id)
+        if stored is not None:
+            return stored
+        stored = cloud.read_json(self.data / "heart-rate" / f"{workout_id.lower()}.json", None)
+        if isinstance(stored, dict) and stored.get("id"):
+            self.db.put_heart_rate(stored)
+        return stored
+
     def enrichment(self, workout_id, received):
         try:
-            stored = cloud.read_json(self.data / "heart-rate" / f"{workout_id.lower()}.json", None)
+            stored = self.capture(workout_id)
         except HevyError as error:
             self.log(f"  Biometría omitida: {error}")
             stored = None
@@ -76,39 +113,47 @@ class Runner:
         if stored is None and isinstance(incoming, dict) and str(incoming.get("id", "")).lower() == workout_id.lower():
             self.write(self.data / "heart-rate" / f"{workout_id.lower()}.json",
                        json.dumps(incoming, ensure_ascii=False) + "\n")
+            self.db.put_heart_rate(incoming)
             return incoming
         return stored
 
     def saved_order(self, workout_id):
         """Saved Hevy Web capture of an earlier workout: the only source of its real exercise order."""
         try:
-            return cloud.read_json(self.data / "heart-rate" / f"{workout_id.lower()}.json", None)
+            return self.capture(workout_id)
         except HevyError:
             return None
 
+    def local_history(self, client):
+        """Historial y catálogo desde SQLite. Solo la primera vez se descargan completos de Hevy."""
+        if not self.db.meta("backfilled_at"):
+            self.log("Primera carga del historial local desde Hevy…")
+            try:
+                store.backfill(self.db, client, log=self.log)
+            except HevyError as error:
+                self.log(f"Historial de Hevy omitido: {error}")
+                return False
+        return True
+
     def contexts(self, client, targets):
         preferences = load_preferences(self.data / "preferences.json") or {}
-        complete = True
-        try:
-            history = client.workouts()
-        except HevyError as error:
-            self.log(f"Historial de Hevy omitido: {error}")
-            history, complete = [], False
-        by_id = {key(w): w for w in history if w.get("id")}
-        templates = {}
-        if history:
-            try:
-                templates = {item["id"]: item for item in client.exercise_templates() if item.get("id")}
-            except HevyError as error:
-                self.log(f"Catálogo histórico de Hevy omitido: {error}")
+        complete = self.local_history(client)
+        for received in targets:
+            # El entrenamiento recibido se guarda primero: es la versión más reciente de Hevy.
+            self.db.put_workout({k: v for k, v in received.items() if k != "enrichment"}, "webhook")
+        history = self.db.workouts() if complete else []
+        by_id = {key(w): w for w in history}
+        templates = self.db.templates()
         for received in targets:
             workout = by_id.get(key(received), received)
             for exercise in workout.get("exercises", []):
                 template = exercise.get("exercise_template_id")
                 if not template or template in templates:
                     continue
+                # Ejercicio nuevo o personalizado: se pide solo ese y queda en la base.
                 try:
                     templates[template] = client.exercise(template)
+                    self.db.put_templates([dict(templates[template], id=template)])
                 except HevyError:
                     templates[template] = {}
             snapshot = self.enrichment(workout["id"], received)
@@ -125,7 +170,10 @@ class Runner:
             except BlockingIOError:
                 self.log("Otra ejecución del agente está en curso; se omite esta.")
                 return {"skipped": True}
-            return self._run(workout_id, dry_run, preview_dir, deterministic)
+            try:
+                return self._run(workout_id, dry_run, preview_dir, deterministic)
+            finally:
+                self.close()
 
     def _run(self, workout_id, dry_run, preview_dir, deterministic):
         summary = {"sent": [], "analyzed": [], "deferred": [], "failed": []}

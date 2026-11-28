@@ -9,7 +9,7 @@
 3. El coach publica el reporte y la gráfica disponible. D1 conserva los datos privados. El Worker devuelve un enlace firmado y el contenido de la notificación. El coach registra el estado antes de intentar el envío por Gmail para evitar duplicados.
 4. El enlace abre la aplicación React. La página privada y la vista previa autónoma comparten las mismas secciones, el orbe y el contrato de datos. El iframe de frecuencia preserva la gráfica interactiva original.
 
-El prototipo actual todavía consulta Hevy desde `coach run` para completar historial y catálogo. [Implementación actual](../../fitness_agent/coach/runner.py)
+`coach run` lee el historial y el catálogo de la copia local en SQLite y solo pide a Hevy el entrenamiento nuevo. [Almacenamiento](data-storage.md) [Implementación actual](../../fitness_agent/coach/runner.py)
 
 ## Límites de código
 

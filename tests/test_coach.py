@@ -274,6 +274,30 @@ class RunnerTest(unittest.TestCase):
         self.assertNotIn("Overall Performance Change", html)
         self.assertEqual(list(messages[0].iter_attachments()), [])
         self.assertEqual(self.runner.ledger(workout["id"])["analysis_version"], "8.0")
+        with runner.store.Store(self.runner.data / "fitness.db") as db:
+            self.assertEqual(db.delivery(workout["id"])["status"], "sent")
+            self.assertEqual(db.delivery(workout["id"])["gmail_message_id"], "gmail-1")
+            self.assertEqual(db.counts()["reports"], 1)
+
+    def test_history_comes_from_sqlite_after_the_first_backfill(self):
+        workout, history, templates = sample.synthetic()
+        client = mock.Mock()
+        client.workouts.return_value = list(history)
+        client.exercise_templates.return_value = [dict(value, id=key) for key, value in templates.items()]
+        client.exercise.side_effect = templates.__getitem__
+        first = [dict(workout, id="first")]
+        _, source = next(self.runner.contexts(client, first))
+        self.assertTrue(source["history_complete"])
+        self.assertEqual(client.workouts.call_count, 1)
+        self.assertEqual(client.exercise_templates.call_count, 1)
+        # Next session: no full download, the received workout joins the local history.
+        second = dict(workout, id="second", start_time="2026-11-27T15:00:00Z", end_time="2026-11-27T16:00:00Z")
+        _, source = next(self.runner.contexts(client, [second]))
+        self.assertEqual((client.workouts.call_count, client.exercise_templates.call_count), (1, 1))
+        self.assertIn("first", {w["id"] for w in source["history"]})
+        self.assertIn("second", {w["id"] for w in source["history"]})
+        self.assertTrue(source["history_complete"])
+        self.runner.close()
 
     def test_dry_run_renders_shared_report_without_sending_or_recording(self):
         workout, history, templates = sample.synthetic()

@@ -11,7 +11,7 @@ import sqlite3
 
 from .workout import fingerprint, key
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 DELIVERY_STATES = ("analyzed", "sending", "sent", "uncertain", "failed")
 
 SCHEMA = """
@@ -106,7 +106,20 @@ class Store:
         if version < 1:
             with self.db:
                 self.db.executescript(SCHEMA)
-                self.db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+                self.db.execute("PRAGMA user_version = 1")
+        if version < 2:
+            with self.db:
+                self.db.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+                self.db.execute("PRAGMA user_version = 2")
+
+    def meta(self, name):
+        row = self.db.execute("SELECT value FROM meta WHERE key = ?", (name,)).fetchone()
+        return row[0] if row else None
+
+    def set_meta(self, name, value):
+        with self.db:
+            self.db.execute("INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                            (name, value))
 
     # Entrenamientos
 
@@ -312,6 +325,8 @@ def backfill(store, client, log=print):
     result["deleted"] = store.mark_deleted(store.workout_ids() - present)
     log("Consultando el catálogo de ejercicios…")
     result["templates"] = store.put_templates(client.exercise_templates())
+    # Solo una carga completa permite afirmar que el historial local está completo.
+    store.set_meta("backfilled_at", now())
     return result
 
 
