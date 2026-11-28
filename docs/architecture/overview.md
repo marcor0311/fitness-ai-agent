@@ -2,32 +2,23 @@
 
 ## Entrenamientos y reportes
 
-```mermaid
-flowchart LR
-    hevy["Hevy · API pública"] -->|Aviso y detalle| worker["Cloudflare Worker · TypeScript"]
-    worker <--> d1[("D1 · eventos, entrenamientos y reportes")]
-    worker -->|Entrenamientos nuevos| coach["Coach local · Python"]
-    hevy -->|Historial, rutinas y catálogo| coach
-    web["Hevy Web · captura de pulso"] --> coach
-    coach -->|Reporte validado y gráfica| worker
-    coach -->|Notificación con enlace| gmail["Gmail"]
-    gmail --> browser["Navegador · reporte React"]
-    worker -->|Vista, JSON y gráfica privada| browser
-```
+![Flujo entre Hevy, Cloudflare, el agente y el reporte](diagrams/lift-intelligence.svg)
 
-1. Hevy avisa de un entrenamiento nuevo. El Worker guarda el evento en D1 antes de confirmar y consulta el detalle en segundo plano. Un cron recupera pendientes y reservas vencidas. [Flujo de recepción](diagrams/workout-ingestion.svg)
-2. El coach local descarga los eventos procesados y completa el historial y el catálogo con Hevy. Python calcula las métricas. LangGraph valida el comentario de ChatGPT y puede producir el reporte determinista por sí solo.
-3. El coach publica el reporte V8 y la gráfica disponible. D1 conserva los datos privados. El Worker devuelve un enlace firmado y el contenido de la notificación. El coach registra el estado antes de intentar el envío por Gmail para evitar duplicados.
+1. Hevy envía el `workoutId` por webhook. El Worker guarda el evento en D1 antes de confirmar, consulta `GET /v1/workouts/{workoutId}` en la API oficial de Hevy y guarda la sesión. Un cron recupera pendientes y reservas vencidas. [Flujo de recepción](diagrams/workout-ingestion.svg)
+2. En el diseño objetivo, el agente consume las sesiones del Worker. El catálogo y el entorno de ejecución quedan por definir. El agente genera el reporte con las métricas calculadas en Python.
+3. El coach publica el reporte y la gráfica disponible. D1 conserva los datos privados. El Worker devuelve un enlace firmado y el contenido de la notificación. El coach registra el estado antes de intentar el envío por Gmail para evitar duplicados.
 4. El enlace abre la aplicación React. La página privada y la vista previa autónoma comparten las mismas secciones, el orbe y el contrato de datos. El iframe de frecuencia preserva la gráfica interactiva original.
+
+El prototipo actual todavía consulta Hevy desde `coach run` para completar historial y catálogo. [Implementación actual](../../fitness_agent/coach/runner.py)
 
 ## Límites de código
 
 | Carpeta | Responsabilidad |
 | --- | --- |
 | [`fitness_agent/commands/`](../../fitness_agent/commands/) | Uso local. El CLI interpreta argumentos y deriva a sincronización, rutinas, coach, gimnasio o captura de pulso. |
-| [`fitness_agent/coach/`](../../fitness_agent/coach/) | Métricas, interpretación validada, adaptación al contrato V8 y coordinación de publicación y correo. |
+| [`fitness_agent/coach/`](../../fitness_agent/coach/) | Métricas, interpretación validada, adaptación al contrato y coordinación de publicación y correo. |
 | [`cloudflare/src/`](../../cloudflare/src/) | Worker TypeScript. `worker.ts` enruta, `workouts.ts` recibe y recupera eventos, `reports.ts` publica y autoriza reportes, `charts.ts` sirve gráficas independientes. |
-| [`shared/`](../../shared/) | Contrato V8, validación de entrada, notificación y tema de frecuencia usados por más de un entorno. |
+| [`shared/`](../../shared/) | Contrato, validación de entrada, notificación y tema de frecuencia usados por más de un entorno. |
 | [`frontend/`](../../frontend/) | React y TypeScript. `src/` contiene las piezas del reporte, `web/` las entradas privada y autónoma, `gym/` las interfaces locales 3D y `tools/orb-editor/` el editor del orbe. |
 
 ## Rutinas y gimnasio

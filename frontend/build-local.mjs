@@ -29,7 +29,7 @@ const css = output.find(file => file.type === 'asset' && file.fileName.endsWith(
 process.stdout.write(`<!doctype html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>Lift Intelligence V8</title><style>${css}</style></head>
+<title>Lift Intelligence</title><style>${css}</style></head>
 <body><div id="root"></div><script id="report-data" type="application/json">${payload}</script>
 <script>${script}</script></body></html>
 `);

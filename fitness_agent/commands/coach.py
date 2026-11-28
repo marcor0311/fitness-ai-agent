@@ -23,12 +23,12 @@ def coach_command(args):
             if args.action == "validate":
                 print(json.dumps(context["summary"], ensure_ascii=False, indent=2))
             elif args.action == "preview":
-                path = Path(args.out) if args.out else runtime.ROOT / "data" / "coach" / "previews" / f"{args.fixture}-v8.html"
+                path = Path(args.out) if args.out else runtime.ROOT / "data" / "coach" / "previews" / f"{args.fixture}.html"
                 original = web_report.original_chart(
                     sample.chart_snapshot(runtime.ROOT / "data", args.fixture), context["workout"]
                 ) if context["cardiovascular"] else None
                 private_write(path, presentation.render_preview(runtime.ROOT, runtime.ROOT / "data", context, analyst, original))
-                print(f"Vista previa V8 ({args.fixture}): {path}")
+                print(f"Vista previa ({args.fixture}): {path}")
                 if not args.no_browser:
                     webbrowser.open(path.resolve().as_uri())
             else:
@@ -65,9 +65,9 @@ def coach_command(args):
                 message = gmail.build_message(config.get("sender") or recipient, recipient,
                                               f"[Test] Lift Intelligence | {title}",
                                               result["text"], result["html"], wid, sender_name="Lift Intelligence")
-                path = Path(args.out) if args.out else runtime.ROOT / "data" / "coach" / "previews" / f"{args.fixture}-v8.eml"
+                path = Path(args.out) if args.out else runtime.ROOT / "data" / "coach" / "previews" / f"{args.fixture}.eml"
                 private_write(path, message.as_string())
-                print(f"Archivo de prueba V8: {path}")
+                print(f"Archivo de prueba: {path}")
                 if args.confirm_send:
                     message_id = gmail.send(message)
                     print(f"Gmail aceptó el correo de prueba: {message_id}.")

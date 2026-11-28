@@ -1,6 +1,6 @@
 # Worker de entrenamientos y reportes
 
-El Worker usa Cloudflare Workers y D1. Recibe el webhook personal de Hevy, guarda el evento antes de responder y consulta el detalle en segundo plano. El cron recupera eventos pendientes y reservas vencidas. También publica el reporte React que abre el enlace de Gmail. La generación del análisis y el envío por Gmail se ejecutan en la Mac.
+El Worker usa Cloudflare Workers y D1. Recibe el webhook personal de Hevy, guarda el evento antes de responder y consulta el detalle en segundo plano. El cron recupera eventos pendientes y reservas vencidas. También publica el reporte React que abre el enlace de Gmail. El agente genera el análisis y envía el correo por Gmail. Su entorno de ejecución está por definir.
 
 - [API del Worker](../docs/integrations/worker.md)
 - [Hevy pública e interna](../docs/integrations/hevy.md)

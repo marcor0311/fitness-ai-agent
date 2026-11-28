@@ -1,4 +1,4 @@
-"""The existing coach graph with the V8 deterministic fallback and validated interpretation."""
+"""The existing coach graph with the deterministic fallback and validated interpretation."""
 
 import json
 from typing import Optional, TypedDict
@@ -78,7 +78,7 @@ def chatgpt_analyzer(session, model, reasoning):
             model = next(iter(session.models()), None)
         if not model:
             raise CoachError("No ChatGPT models are available.")
-        return session.structured(model, instructions, payload, "lift_intelligence_v8", schema.REPORT_SCHEMA, reasoning)
+        return session.structured(model, instructions, payload, "lift_intelligence", schema.REPORT_SCHEMA, reasoning)
     return analyze
 
 

@@ -23,5 +23,5 @@ def render_preview(root, data, context, analyst, original_chart=None):
             capture_output=True, text=True, check=True,
         )
     except (OSError, subprocess.CalledProcessError) as error:
-        raise CoachError("No se pudo compilar la vista V8. Revisá Node y npm ci --prefix frontend.") from error
+        raise CoachError("No se pudo compilar la vista. Revisá Node y npm ci --prefix frontend.") from error
     return rendered.stdout
