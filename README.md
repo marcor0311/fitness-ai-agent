@@ -2,11 +2,12 @@
 
 ![Al terminar el entrenamiento, Hevy envía un webhook al Cloudflare Worker con el ID de la sesión. El Worker consulta la API de Hevy para recuperar los datos. El agente compara la sesión con el historial y Gmail entrega un enlace privado al reporte interactivo de Lift Intelligence.](docs/architecture/diagrams/lift-intelligence.svg)
 
-## Qué encontrás en Lift Intelligence
+## Cómo funciona el Fitness Report Agent
 
-- **Rendimiento por ejercicio.** Compará carga y repeticiones serie por serie con el entrenamiento anterior cuando hay datos comparables.
-- **Trabajo y tendencias.** Explorá series por músculo, volumen, duración y récords verificados con el historial.
-- **Pulso y orden de ejercicios.** Revisá la gráfica de frecuencia cardíaca y la secuencia real cuando hay capturas con los datos correspondientes.
+1. **Hevy avisa cuando termina el entrenamiento.** Envía un webhook al Cloudflare Worker con el ID de la sesión.
+2. **El Worker recupera los datos.** Usa ese ID para consultar la API oficial de Hevy con `GET /v1/workouts/{workoutId}` y guarda la sesión en Cloudflare D1.
+3. **El agente prepara el análisis.** Toma la sesión del Worker y compara cargas y repeticiones con entrenamientos anteriores cuando hay datos comparables. Calcula el volumen, resume el trabajo por músculo y destaca los avances respaldados por el historial.
+4. **El reporte llega por correo.** El agente publica el reporte en el Worker y envía por Gmail un enlace privado a Lift Intelligence. Desde ahí podés explorar las comparaciones y tendencias de la sesión. [Detalles de arquitectura](docs/architecture/overview.md)
 
 ## Probar el reporte
 

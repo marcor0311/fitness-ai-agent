@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="476" viewBox="0 0 960 476" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="442" viewBox="0 0 960 442" role="img" aria-labelledby="title description">
   <title id="title">Del entrenamiento al reporte</title>
-  <desc id="description">Al terminar el entrenamiento, Hevy envía un webhook al Cloudflare Worker con el ID de la sesión. El Worker usa la API de Hevy para recuperar los datos del entrenamiento. El Fitness Report Agent compara la sesión con el historial y Gmail entrega el enlace privado al reporte interactivo de Lift Intelligence.</desc>
+  <desc id="description">Al terminar el entrenamiento, Hevy envía un webhook al Cloudflare Worker con el ID de la sesión. El Worker usa la API oficial de Hevy para recuperar el entrenamiento. El Fitness Report Agent compara la sesión con el historial y Gmail entrega el enlace privado al reporte interactivo de Lift Intelligence.</desc>
 
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
@@ -21,21 +21,21 @@
     </style>
   </defs>
 
-  <rect x="1" y="1" width="958" height="474" rx="22" fill="#f7faff" stroke="#c0d0e3" stroke-width="2"/>
+  <rect x="1" y="1" width="958" height="440" rx="22" fill="#f7faff" stroke="#c0d0e3" stroke-width="2"/>
   <text class="stage" x="32" y="38">ENTRENAMIENTO Y DATOS DE LA SESIÓN</text>
 
   <g aria-hidden="true">
     <path class="edge" d="M278 112h75"/>
     <path class="edge" d="M603 101h75"/>
     <path class="edge" d="M682 129h-75"/>
-    <path class="edge" d="M805 164v45"/>
-    <path class="edge" d="M480 316v25"/>
-    <path class="edge" d="M603 396h75"/>
+    <path class="edge" d="M805 164v41"/>
+    <path class="edge" d="M234 295v30"/>
+    <path class="edge" d="M436 373h84"/>
   </g>
   <text class="handoff" x="642" y="89" text-anchor="middle">Webhook</text>
-  <text class="handoff" x="642" y="149" text-anchor="middle" style="font-size:12px">API de Hevy</text>
-  <text class="handoff" x="789" y="190" text-anchor="end">Datos de la sesión</text>
-  <text class="handoff" x="642" y="382" text-anchor="middle">Enlace</text>
+  <text class="handoff" x="642" y="149" text-anchor="middle">API</text>
+  <text class="handoff" x="790" y="189" text-anchor="end">Datos de la sesión</text>
+  <text class="handoff" x="480" y="359" text-anchor="middle">Enlace</text>
 
   <g transform="translate(32 61)">
     <rect class="card" width="246" height="103" rx="15"/>
@@ -62,12 +62,12 @@
       <path d="M6 21a6 6 0 0 1 0-12 8 8 0 0 1 15-1 7 7 0 0 1 0 13z"/>
     </g>
     <text class="title" x="56" y="37">Cloudflare Worker</text>
-    <text class="copy" x="17" y="66">Consulta la API de Hevy</text>
-    <text class="copy" x="17" y="87">para recuperar la sesión.</text>
+    <text class="copy" x="17" y="66">Recupera la sesión por ID</text>
+    <text class="copy" x="17" y="87">y guarda los datos.</text>
   </g>
 
-  <g transform="translate(357 213)">
-    <rect class="agent" width="571" height="103" rx="15"/>
+  <g transform="translate(130 209)">
+    <rect class="agent" width="700" height="86" rx="15"/>
     <g fill="#7abbff" transform="translate(17 16)">
       <rect y="17" width="7" height="10" rx="2"/>
       <rect x="9" y="1" width="7" height="26" rx="2"/>
@@ -77,25 +77,23 @@
     <text class="copy agent-copy" x="56" y="68">Compara la sesión con tu historial y destaca tus avances.</text>
   </g>
 
-  <g transform="translate(357 345)">
-    <rect class="card" width="246" height="103" rx="15"/>
+  <g transform="translate(32 329)">
+    <rect class="card" width="404" height="88" rx="15"/>
     <g class="icon" transform="translate(17 17)">
       <rect y="1" width="25" height="20" rx="4"/>
       <path d="m1 5 11.5 8L24 5"/>
     </g>
     <text class="title" x="56" y="37">Gmail</text>
-    <text class="copy" x="17" y="66">Envía el enlace privado</text>
-    <text class="copy" x="17" y="87">al reporte.</text>
+    <text class="copy" x="17" y="66">El enlace privado llega a tu correo.</text>
   </g>
 
-  <g transform="translate(682 345)">
-    <rect class="card" width="246" height="103" rx="15"/>
+  <g transform="translate(524 329)">
+    <rect class="card" width="404" height="88" rx="15"/>
     <g class="icon" transform="translate(17 17)">
       <rect width="24" height="22" rx="3"/>
       <path d="M0 5h24M4 17l5-5 4 3 6-6"/>
     </g>
     <text class="title" x="56" y="37">Lift Intelligence</text>
-    <text class="copy" x="17" y="66">Muestra tu progreso</text>
-    <text class="copy" x="17" y="87">en un reporte interactivo.</text>
+    <text class="copy" x="17" y="66">Ves tu progreso en un reporte interactivo.</text>
   </g>
 </svg>
