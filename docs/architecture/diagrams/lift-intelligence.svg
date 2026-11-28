@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1355" height="305" viewBox="0 0 1355 305" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="1355" height="288" viewBox="0 0 1355 288" role="img" aria-labelledby="title description">
   <title id="title">Del entrenamiento al reporte</title>
-  <desc id="description">La persona entrena y Hevy reúne las series, cargas y repeticiones. El Fitness Report Agent compara la sesión con el historial. La persona recibe por correo un enlace privado al reporte interactivo de Lift Intelligence.</desc>
+  <desc id="description">El usuario entrena y Hevy avisa al Cloudflare Worker, que recupera las métricas de la sesión. El Fitness Report Agent compara la sesión con el historial. La persona recibe por correo un enlace privado al reporte interactivo de Lift Intelligence.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="m1 1 7 4-7 4" fill="none" stroke="#4675ae" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -13,62 +13,71 @@
       .copy { fill: #435b75; font-size: 16px; }
       .edge { fill: none; stroke: #4675ae; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
       .icon { fill: none; stroke: #2568b2; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .handoff { fill: #315985; font-size: 14px; font-weight: 650; }
     </style>
   </defs>
 
-  <rect x="1" y="1" width="1353" height="303" rx="22" fill="#f7faff" stroke="#c0d0e3" stroke-width="2"/>
-  <text class="label" x="34" y="53">DEL ENTRENAMIENTO AL REPORTE</text>
+
+  <rect x="1" y="1" width="1353" height="286" rx="22" fill="#f7faff" stroke="#c0d0e3" stroke-width="2"/>
+  <text class="label" x="28" y="43">DEL ENTRENAMIENTO AL REPORTE</text>
 
   <g aria-hidden="true">
-    <path class="edge" d="M258 164h33"/>
-    <path class="edge" d="M510 164h33"/>
-    <path class="edge" d="M814 164h33"/>
-    <path class="edge" d="M1053 164h33"/>
+    <path class="edge" d="M202 162H244"/>
+    <path class="edge" d="M414 162H456"/>
+    <path class="edge" d="M642 162H684"/>
+    <path class="edge" d="M894 162H936"/>
+    <path class="edge" d="M1102 162H1144"/>
   </g>
+  <path d="M437 83v67m688-67v67" fill="none" stroke="#a6bdd8" stroke-width="1.5" stroke-dasharray="3 4"/>
+  <text class="handoff" x="437" y="76" text-anchor="middle">Avisa al terminar</text>
+  <text class="handoff" x="1125" y="76" text-anchor="middle">Abre el reporte</text>
 
-  <rect class="card" x="34" y="78" width="224" height="178" rx="16"/>
-  <g class="icon" transform="translate(55 100)">
-    <circle cx="12" cy="6" r="5"/>
-    <path d="M2 24v-1a10 10 0 0 1 20 0v1"/>
+  <rect class="card" x="28" y="92" width="174" height="162" rx="15"/>
+  <g class="icon" transform="translate(43 111)">
+    <circle cx="12" cy="6" r="5"/><path d="M2 24v-1a10 10 0 0 1 20 0v1"/>
   </g>
-  <text class="title" x="55" y="157">Entrenamiento</text>
-  <text class="copy" x="55" y="189">La persona realiza</text>
-  <text class="copy" x="55" y="212">su sesión de fuerza.</text>
+  <text class="title" x="43" y="164" style="font-size:18px">Usuario entrena</text>
+  <text class="copy" x="43" y="191" style="font-size:14px">Realiza su sesión</text>
+  <text class="copy" x="43" y="211" style="font-size:14px">de fuerza.</text>
 
-  <rect class="card" x="295" y="78" width="215" height="178" rx="16"/>
-  <g class="icon" transform="translate(316 100)">
-    <rect x="4" width="16" height="24" rx="3"/>
-    <path d="M10 20h4"/>
+  <rect class="card" x="248" y="92" width="166" height="162" rx="15"/>
+  <g class="icon" transform="translate(263 111)">
+    <rect x="4" width="16" height="24" rx="3"/><path d="M10 20h4"/>
   </g>
-  <text class="title" x="316" y="157">Hevy</text>
-  <text class="copy" x="316" y="189">Reúne series, cargas</text>
-  <text class="copy" x="316" y="212">y repeticiones.</text>
+  <text class="title" x="263" y="164" style="font-size:18px">Hevy</text>
+  <text class="copy" x="263" y="191" style="font-size:14px">Reúne series, cargas</text>
+  <text class="copy" x="263" y="211" style="font-size:14px">y repeticiones.</text>
 
-  <rect x="547" y="78" width="267" height="178" rx="16" fill="#102d50"/>
-  <g fill="#7abbff" transform="translate(569 100)">
-    <rect y="15" width="6" height="9" rx="2"/>
-    <rect x="8" y="1" width="6" height="23" rx="2"/>
-    <rect x="16" y="10" width="6" height="14" rx="2"/>
+  <rect class="card" x="460" y="92" width="182" height="162" rx="15"/>
+  <g class="icon" transform="translate(475 111)">
+    <path d="M6 21a6 6 0 0 1 0-12 8 8 0 0 1 15-1 7 7 0 0 1 0 13z"/>
   </g>
-  <text class="title" x="569" y="157" style="fill:#fff">Fitness Report Agent</text>
-  <text class="copy" x="569" y="189" style="fill:#e1eeff">Compara la sesión con tu</text>
-  <text class="copy" x="569" y="212" style="fill:#e1eeff">historial y destaca avances.</text>
+  <text class="title" x="475" y="164" style="font-size:18px">Cloudflare Worker</text>
+  <text class="copy" x="475" y="191" style="font-size:14px">Recupera de Hevy</text>
+  <text class="copy" x="475" y="211" style="font-size:14px">las métricas de la sesión.</text>
 
-  <rect class="card" x="851" y="78" width="202" height="178" rx="16"/>
-  <g class="icon" transform="translate(872 100)">
-    <rect y="1" width="25" height="20" rx="4"/>
-    <path d="m1 5 11.5 8L24 5"/>
+  <rect fill="#102d50" x="688" y="92" width="206" height="162" rx="15"/>
+  <g class="icon" transform="translate(703 111)" style="stroke:#7abbff">
+    <path d="M4 22V14m8 8V4m8 18V9"/>
   </g>
-  <text class="title" x="872" y="157">Correo</text>
-  <text class="copy" x="872" y="189">El enlace privado llega</text>
-  <text class="copy" x="872" y="212">por Gmail.</text>
+  <text class="title" x="703" y="164" style="fill:#fff;font-size:18px">Fitness Report Agent</text>
+  <text class="copy" x="703" y="191" style="fill:#e1eeff;font-size:15px">Compara la sesión con</text>
+  <text class="copy" x="703" y="211" style="fill:#e1eeff;font-size:15px">tu historial y destaca</text>
+  <text class="copy" x="703" y="231" style="fill:#e1eeff;font-size:15px">dónde progresaste.</text>
 
-  <rect class="card" x="1090" y="78" width="231" height="178" rx="16"/>
-  <g class="icon" transform="translate(1111 100)">
-    <rect width="24" height="22" rx="3"/>
-    <path d="M0 5h24M4 17l5-5 4 3 6-6"/>
+  <rect class="card" x="940" y="92" width="162" height="162" rx="15"/>
+  <g class="icon" transform="translate(955 111)">
+    <rect y="1" width="25" height="20" rx="4"/><path d="m1 5 11.5 8L24 5"/>
   </g>
-  <text class="title" x="1111" y="157">Lift Intelligence</text>
-  <text class="copy" x="1111" y="189">Un reporte interactivo</text>
-  <text class="copy" x="1111" y="212">para entender tu progreso.</text>
+  <text class="title" x="955" y="164" style="font-size:18px">Gmail</text>
+  <text class="copy" x="955" y="191" style="font-size:14px">Envía el enlace</text>
+  <text class="copy" x="955" y="211" style="font-size:14px">privado al reporte.</text>
+
+  <rect class="card" x="1148" y="92" width="179" height="162" rx="15"/>
+  <g class="icon" transform="translate(1163 111)">
+    <rect width="24" height="22" rx="3"/><path d="M0 5h24M4 17l5-5 4 3 6-6"/>
+  </g>
+  <text class="title" x="1163" y="164" style="font-size:18px">Lift Intelligence</text>
+  <text class="copy" x="1163" y="191" style="font-size:14px">Muestra tu progreso</text>
+  <text class="copy" x="1163" y="211" style="font-size:14px">en un reporte interactivo.</text>
 </svg>

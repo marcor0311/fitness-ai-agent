@@ -11,7 +11,7 @@
 
 ### Recorrido de producto
 
-![La persona entrena. Hevy reúne las series, cargas y repeticiones. El agente compara la sesión con el historial y Gmail entrega un enlace privado al reporte interactivo de Lift Intelligence.](docs/architecture/diagrams/lift-intelligence.svg)
+![La persona entrena. Hevy avisa al Cloudflare Worker cuando termina la sesión. El Worker recupera las métricas, el agente compara la sesión con el historial y Gmail entrega un enlace privado al reporte interactivo de Lift Intelligence.](docs/architecture/diagrams/lift-intelligence.svg)
 
 ## Qué encontrás en Lift Intelligence
 
