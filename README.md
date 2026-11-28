@@ -10,7 +10,7 @@ The agent helps you understand how your training is progressing. When you finish
 
 The report compares the session with your history and highlights what matters: personal records, volume changes and stalled exercises. An AI-generated analysis evaluates your training metrics, both for the session and against previous reports, and explains how your progress is evolving.
 
-![Lift Intelligence features: email notification, personal AI coach, AI workout summaries, trend analysis, progressive overload intelligence, AI exercise analysis, context-aware analysis, the coach's final verdict, cardiovascular intelligence, pattern recognition and performance highlights.](docs/architecture/diagrams/lift-intelligence-features.svg)
+![Lift Intelligence features: a Gmail notification when your report is ready, evidence-backed claims, AI workout summaries, trend analysis, performance change, exercise analysis, opportunities from your personal AI coach, the coach's final verdict, Hevy integration and pattern recognition.](docs/architecture/diagrams/lift-intelligence-features.svg)
 
 ## Try the report
 
