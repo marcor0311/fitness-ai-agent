@@ -5,7 +5,8 @@ import stat
 import tempfile
 import unittest
 
-from fitness_agent.store import Store, backfill, import_local
+from fitness_agent.hevy import NotFound, RateLimited
+from fitness_agent.store import Store, backfill, fetch_captures, import_local, rebuild_reports
 
 
 def workout(wid, start, routine="r-b", reps=8):
@@ -112,3 +113,57 @@ class StoreTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CaptureTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.store = Store(Path(self.tmp.name) / "fitness.db")
+        for wid, start in (("a", "2026-01-01T10:00:00+00:00"), ("b", "2026-01-02T10:00:00+00:00"),
+                           ("c", "2026-01-03T10:00:00+00:00")):
+            self.store.put_workout(workout(wid, start), "hevy")
+
+    def tearDown(self):
+        self.store.close()
+        self.tmp.cleanup()
+
+    def test_capture_never_replaces_one_with_heart_rate(self):
+        self.store.put_heart_rate({"id": "A", "biometrics": {"heart_rate_samples": [1]}})
+        self.assertFalse(self.store.add_capture({"id": "a", "biometrics": {}}))
+        self.assertEqual(self.store.heart_rate("a")["biometrics"]["heart_rate_samples"], [1])
+        self.assertEqual(self.store.without_capture(), ["c", "b"])
+
+    def test_fetch_stops_on_rate_limit_and_resumes(self):
+        pauses, calls = [], []
+
+        def fetch(wid):
+            calls.append(wid)
+            if wid == "b":
+                raise RateLimited("429")
+            return {"id": wid}
+
+        result = fetch_captures(self.store, fetch, sleep=pauses.append, log=lambda _: None)
+        self.assertEqual((result["saved"], calls, pauses), (1, ["c", "b"], [3.0]))
+        self.assertTrue(result["stopped"])
+        result = fetch_captures(self.store, lambda wid: {"id": wid}, sleep=lambda _: None, log=lambda _: None)
+        self.assertEqual(result["saved"], 2)
+        self.assertEqual(self.store.without_capture(), [])
+
+    def test_fetch_skips_private_workouts(self):
+        def fetch(wid):
+            if wid == "c":
+                raise NotFound("no")
+            return {"id": wid}
+        result = fetch_captures(self.store, fetch, sleep=lambda _: None, log=lambda _: None)
+        self.assertEqual((result["saved"], result["missing"]), (2, ["c"]))
+
+    def test_rebuild_reports_keeps_model_reports(self):
+        self.store.add_report("b", context("b"), {"executive": {"headline": "x"}}, routine_id="r-b")
+
+        def build(item, history, templates, snapshot, **_):
+            return context(item["id"])
+
+        result = rebuild_reports(self.store, build, log=lambda _: None)
+        self.assertEqual(result["saved"], 2)
+        self.assertEqual([r["report"] for r in self.store.reports("r-b")], [None, {"executive": {"headline": "x"}}, None])
+

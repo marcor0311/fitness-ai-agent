@@ -146,11 +146,12 @@ def report(workout_id, force):
         print(f"  {folder / 'reports' / (generated.lower() + '.md')}")
 
 
-def store_command(action):
+def store_command(action, limit=None):
     with store.open_default(runtime.ROOT) as db:
         if action == "import":
             result = store.import_local(db, runtime.ROOT / "data")
             print(f"Importados: {result['workouts']} entrenamientos, {result['heart_rate']} capturas de pulso, "
+                  f"{result['captures']} capturas de Hevy Web, "
                   f"{result['reports']} reportes y {result['deliveries']} estados de entrega.")
             for item in result["skipped"]:
                 print(f"  Omitido: {item}")
@@ -159,6 +160,24 @@ def store_command(action):
             print(f"Historial: {result['added']} nuevos, {result['updated']} actualizados, "
                   f"{result['unchanged']} sin cambios, {result['deleted']} ya no están en Hevy. "
                   f"Catálogo: {result['templates']} ejercicios.")
+        elif action == "captures":
+            from .. import hevy_web
+            from ..coach.cardiovascular import snapshot_from_chart
+            result = store.fetch_captures(db, lambda wid: snapshot_from_chart(hevy_web.chart_inputs(
+                hevy_web.public_workout(wid))), limit=limit)
+            print(f"Capturas de Hevy Web: {result['saved']} guardadas de {result['pending']} pendientes.")
+            if result["missing"]:
+                print(f"  Sin entrenamiento público: {len(result['missing'])}")
+            if result["stopped"]:
+                print(f"  Detenido: {result['stopped']} Volvé a correr el comando para seguir.")
+        elif action == "reports":
+            from ..coach import metrics
+            preferences = load_preferences(runtime.ROOT / "data" / "preferences.json") or {}
+            result = store.rebuild_reports(db, metrics.build,
+                                           timezone_name=preferences.get("timezone") or "America/Costa_Rica")
+            print(f"Reportes deterministas: {result['saved']} guardados.")
+            for item in result["skipped"]:
+                print(f"  Omitido: {item}")
         elif action == "push":
             from ..coach.metrics import workout_summary
             auth, url = runtime.load_chart_auth(), os.environ.get("CLOUD_API_URL", cloud.DEFAULT_URL)
@@ -173,5 +192,5 @@ def store_command(action):
         counts = db.counts()
         span = f" ({counts['first'][:10]} a {counts['last'][:10]})" if counts["first"] else ""
         print(f"{db.path}: {counts['workouts'] - counts['deleted_workouts']} entrenamientos{span}, "
-              f"{counts['exercise_templates']} ejercicios, {counts['heart_rate']} capturas de pulso, "
+              f"{counts['exercise_templates']} ejercicios, {counts['heart_rate']} capturas de Hevy Web, "
               f"{counts['reports']} versiones de reportes, {counts['deliveries']} entregas.")

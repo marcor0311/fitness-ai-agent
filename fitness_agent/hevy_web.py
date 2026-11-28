@@ -16,7 +16,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, build_opener
 
-from .hevy import HevyError, NoRedirects, NotFound
+from .hevy import HevyError, NoRedirects, NotFound, RateLimited
 from .runtime import credential
 
 
@@ -42,7 +42,8 @@ def public_workout(workout_id, opener=None, clock=time.time):
     completed_at es cuándo se marcó la serie: si el entrenamiento se registró después, cae fuera de start/end
     y no sirve como orden real (cardiovascular.execution_order lo descarta).
     """
-    workout_id = workout_id.strip()
+    # Hevy Web solo encuentra el ID en mayúsculas; la API oficial lo entrega en minúsculas.
+    workout_id = workout_id.strip().upper()
     if not workout_id:
         raise HevyError("Falta el ID del entrenamiento.")
     return _public_get(f"/workout/{quote(workout_id, safe='')}",
@@ -68,7 +69,7 @@ def _public_get(path, not_found, opener=None, clock=time.time):
         if status == 404:
             raise NotFound(not_found) from None
         if status == 429:
-            raise HevyError("Hevy pidió esperar (429). No se reintenta; probá más tarde.") from None
+            raise RateLimited("Hevy pidió esperar (429). No se reintenta; probá en unos 5 minutos.") from None
         if status in (401, 403):
             raise HevyError(f"Hevy rechazó la consulta sin sesión ({status}). Puede que el perfil ya no sea público "
                             "o que Hevy cambiara su web.") from None
