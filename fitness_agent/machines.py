@@ -2,7 +2,7 @@
 
 Hevy describe ejercicios, no máquinas: varios ejercicios se hacen en la misma máquina (Chest Fly y Rear Delt
 Reverse Fly en el pec deck; casi todo lo que dice "Cable" en una polea). Cada modelo agrupa esos ejercicios y
-tiene un modelo 3D con el mismo id en gym_space.html. Las reglas se evalúan en orden: gana la primera.
+tiene un modelo 3D con el mismo id en frontend/gym/machine-models.ts. Las reglas se evalúan en orden: gana la primera.
 """
 
 from collections import namedtuple

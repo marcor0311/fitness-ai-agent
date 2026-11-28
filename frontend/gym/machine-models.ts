@@ -22,7 +22,7 @@ export const MAT = {
 };
 const CABLE = new THREE.LineBasicMaterial({ color: 0x9aa0a8 });
 
-function box(g, w, h, d, x, y, z, m = MAT.frame, rx = 0, ry = 0, rz = 0) {
+function box(g: THREE.Group, w: number, h: number, d: number, x: number, y: number, z: number, m = MAT.frame, rx = 0, ry = 0, rz = 0) {
   const mesh = new THREE.Mesh(BOX, m);
   mesh.scale.set(w, h, d);
   mesh.position.set(x, y, z);
@@ -30,7 +30,7 @@ function box(g, w, h, d, x, y, z, m = MAT.frame, rx = 0, ry = 0, rz = 0) {
   g.add(mesh);
   return mesh;
 }
-function tube(g, a, b, r = 0.03, m = MAT.frame) {
+function tube(g: THREE.Group, a: [number, number, number], b: [number, number, number], r = 0.03, m = MAT.frame) {
   const A = new THREE.Vector3(...a);
   const B = new THREE.Vector3(...b);
   const mesh = new THREE.Mesh(CYL, m);
@@ -40,7 +40,7 @@ function tube(g, a, b, r = 0.03, m = MAT.frame) {
   g.add(mesh);
   return mesh;
 }
-function disc(g, r, length, x, y, z, axis = 'x', m = MAT.plate) {
+function disc(g: THREE.Group, r: number, length: number, x: number, y: number, z: number, axis = 'x', m = MAT.plate) {
   const mesh = new THREE.Mesh(CYL, m);
   mesh.scale.set(r, length, r);
   mesh.position.set(x, y, z);
@@ -49,25 +49,25 @@ function disc(g, r, length, x, y, z, axis = 'x', m = MAT.plate) {
   g.add(mesh);
   return mesh;
 }
-const plate = (g, x, y, z, r = 0.22, axis = 'x') => disc(g, r, 0.05, x, y, z, axis);
-const roller = (g, x, y, z, length = 0.45, r = 0.06) => disc(g, r, length, x, y, z, 'x', MAT.pad);
-function cable(g, points) {
+const plate = (g: THREE.Group, x: number, y: number, z: number, r = 0.22, axis = 'x') => disc(g, r, 0.05, x, y, z, axis);
+const roller = (g: THREE.Group, x: number, y: number, z: number, length = 0.45, r = 0.06) => disc(g, r, length, x, y, z, 'x', MAT.pad);
+function cable(g: THREE.Group, points: [number, number, number][]) {
   g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points.map((p) => new THREE.Vector3(...p))), CABLE));
 }
-function base(g, w, d, x = 0, z = 0) {
+function base(g: THREE.Group, w: number, d: number, x = 0, z = 0) {
   box(g, w, 0.06, 0.08, x, 0.03, z - d / 2 + 0.04);
   box(g, w, 0.06, 0.08, x, 0.03, z + d / 2 - 0.04);
   box(g, 0.08, 0.06, d, x - w / 2 + 0.04, 0.03, z);
   box(g, 0.08, 0.06, d, x + w / 2 - 0.04, 0.03, z);
 }
-function seat(g, x, y, z, w = 0.45, d = 0.42) {
+function seat(g: THREE.Group, x: number, y: number, z: number, w = 0.45, d = 0.42) {
   box(g, w, 0.09, d, x, y, z, MAT.pad);
   tube(g, [x, 0.05, z], [x, y - 0.05, z], 0.035);
 }
-function back(g, x, y, z, h = 0.65, w = 0.42, tilt = -0.12) {
+function back(g: THREE.Group, x: number, y: number, z: number, h = 0.65, w = 0.42, tilt = -0.12) {
   box(g, w, h, 0.08, x, y, z, MAT.pad, tilt);
 }
-function stack(g, x, z, h = 1.6, w = 0.42) {
+function stack(g: THREE.Group, x: number, z: number, h = 1.6, w = 0.42) {
   tube(g, [x - w / 2 - 0.03, 0.05, z], [x - w / 2 - 0.03, h, z], 0.035);
   tube(g, [x + w / 2 + 0.03, 0.05, z], [x + w / 2 + 0.03, h, z], 0.035);
   tube(g, [x - 0.06, 0.1, z], [x - 0.06, h - 0.05, z], 0.01, MAT.steel);
@@ -76,22 +76,22 @@ function stack(g, x, z, h = 1.6, w = 0.42) {
   box(g, w + 0.14, 0.06, 0.32, x, h, z);
   box(g, w + 0.12, h * 0.55, 0.02, x, h * 0.62, z + 0.15, MAT.accent);
 }
-function handle(g, x, y, z, span = 0.5) {
+function handle(g: THREE.Group, x: number, y: number, z: number, span = 0.5) {
   tube(g, [x - span / 2, y, z], [x + span / 2, y, z], 0.016, MAT.steel);
 }
-function grip(g, x, y, z) {
+function grip(g: THREE.Group, x: number, y: number, z: number) {
   tube(g, [x, y - 0.09, z], [x, y + 0.09, z], 0.02, MAT.rubber);
 }
-function barbell(g, x, y, z, length = 2.1, plates = 2) {
+function barbell(g: THREE.Group, x: number, y: number, z: number, length = 2.1, plates = 2) {
   tube(g, [x - length / 2, y, z], [x + length / 2, y, z], 0.016, MAT.steel);
   for (let i = 0; i < plates; i += 1) {
     plate(g, x - length / 2 + 0.25 + i * 0.055, y, z);
     plate(g, x + length / 2 - 0.25 - i * 0.055, y, z);
   }
 }
-function post(g, x, z, h, size = 0.08) { box(g, size, h, size, x, h / 2, z); }
+function post(g: THREE.Group, x: number, z: number, h: number, size = 0.08) { box(g, size, h, size, x, h / 2, z); }
 
-const BUILDERS = {
+const BUILDERS: Record<string, (group: THREE.Group) => void> = {
   smith(g) {
     base(g, 2.1, 1.4);
     for (const x of [-1.0, 1.0]) for (const z of [-0.6, 0.6]) post(g, x, z, 2.25);
@@ -543,7 +543,7 @@ const BUILDERS = {
   },
 };
 
-export function buildModel(modelId) {
+export function buildModel(modelId: string) {
   const g = new THREE.Group();
   (BUILDERS[modelId] || BUILDERS.generic)(g);
   return g;

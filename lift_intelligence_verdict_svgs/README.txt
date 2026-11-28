@@ -1,0 +1,1 @@
+Standalone SVG assets for Lift Intelligence. All 24 x 24 viewBoxes; outline icons inherit currentColor when embedded inline. Four gradient header variants included. For repeated gradient inline icons, use unique gradient IDs. No external dependencies.

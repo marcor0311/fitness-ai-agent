@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from fitness_agent.cli import private_write
+from fitness_agent.runtime import private_write
 from fitness_agent.session_report import generate
 
 

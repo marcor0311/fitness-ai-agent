@@ -1,0 +1,144 @@
+"""Synchronize workouts, review sessions and apply intentional routine edits."""
+
+from datetime import datetime, timedelta, timezone
+from getpass import getpass
+import json
+import os
+from pathlib import Path
+import sys
+
+from .. import cloud, routines, runtime, session_report
+from ..hevy import HevyClient, HevyError, NotFound, select_routines
+from ..review import build_snapshot, load_preferences, render_report, timestamp
+from ..runtime import private_write
+
+
+def setup():
+    path = runtime.ROOT / ".env"
+    if path.exists():
+        raise HevyError("Ya existe .env. Editalo localmente si necesitás reemplazar la clave.")
+    if not sys.stdin.isatty():
+        raise HevyError("Ejecutá setup en una terminal interactiva para ocultar la clave.")
+    print("Generá tu API key en https://hevy.com/settings?developer")
+    print("La clave se guardará solo en .env, excluido de Git.")
+    key = getpass("API key de Hevy (entrada oculta): ").strip()
+    if not key or any(c.isspace() for c in key):
+        raise HevyError("La clave está vacía o contiene espacios.")
+    # Validar la credencial antes de guardarla, sin imprimir datos de la cuenta.
+    HevyClient(key).routines()
+    private_write(path, f"HEVY_API_KEY={key}\n")
+    print("Credencial validada y guardada. Ejecutá: python3 -m fitness_agent sync")
+
+
+def sync(weeks):
+    folder = runtime.ROOT / "data"
+    # Validar preferencias antes de consultar Hevy: un archivo inválido no debe reemplazar la descarga.
+    preferences = load_preferences(folder / "preferences.json")
+    client = HevyClient(runtime.load_key())
+    print("Consultando rutinas de Hevy…", flush=True)
+    routines = select_routines(client.routines())
+    print("Encontradas B, D y E. Consultando historial paginado…", flush=True)
+    workouts = client.workouts()
+    template_ids = {ex["exercise_template_id"] for r in routines for ex in r.get("exercises", [])}
+    # Primero acotar el historial para no consultar catálogos de rutinas inactivas.
+    snapshot = build_snapshot(routines, workouts, {}, weeks, preferences=preferences)
+    for entry in snapshot["sessions"]:
+        template_ids.update(ex["exercise_template_id"] for ex in entry["workout"].get("exercises", []))
+    templates = {}
+    for template_id in sorted(template_ids):
+        templates[template_id] = client.exercise(template_id)
+    snapshot["exercise_templates"] = templates
+    # Generar todo antes de reemplazar la última descarga válida.
+    report = render_report(snapshot)
+    private_write(folder / "snapshot.json", json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n")
+    private_write(folder / "review.md", report)
+    print(f"Descargadas {len(routines)} rutinas y {len(snapshot['sessions'])} sesiones en {weeks} semanas.")
+    print(f"Datos: {folder / 'snapshot.json'}")
+    print(f"Revisión: {folder / 'review.md'}")
+
+
+def pull():
+    folder = runtime.ROOT / "data"
+    client = cloud.CloudClient(runtime.load_read_auth(), os.environ.get("CLOUD_API_URL", cloud.DEFAULT_URL))
+    print("Consultando entrenamientos recibidos por el webhook…", flush=True)
+    result = cloud.pull(client, folder / "cloud-workouts.json", folder / "cloud-cursor.json", private_write)
+    print(f"Nuevos: {result['added']}. Actualizados: {result['updated']}. Total local: {result['total']}.")
+    print(f"Datos: {folder / 'cloud-workouts.json'}")
+
+
+def routine_export(reference, out):
+    client = HevyClient(runtime.load_key())
+    routine = client.routine(routines.find_routine(client.routines(), reference)["id"])
+    path = Path(out) if out else runtime.ROOT / "data" / "routines" / f"{routine['id']}.json"
+    private_write(path, json.dumps(routines.export(routine), ensure_ascii=False, indent=2) + "\n")
+    print(f"Exportada '{routine['title']}' (versión {routine.get('updated_at')}).")
+    print(f"Editá {path} y revisá con: python3 -m fitness_agent routine apply {path}")
+
+
+def routine_apply(file, confirm):
+    try:
+        proposal = json.loads(Path(file).read_text(encoding="utf-8"))
+    except ValueError:
+        raise HevyError(f"{file} no es JSON válido.") from None
+
+    def backup(routine_id, now, content):
+        path = runtime.ROOT / "data" / "changes" / f"{routine_id}-{now.strftime('%Y%m%dT%H%M%SZ')}.json"
+        private_write(path, content)
+        return path
+
+    result = routines.apply(HevyClient(runtime.load_key()), proposal, backup, confirm)
+    if result["status"] == "sin_cambios":
+        print("La rutina en Hevy ya coincide con el archivo. No se escribió nada.")
+        return
+    print("Cambios:")
+    for line in result["changes"]:
+        print(f"  {line}")
+    if result["status"] == "simulacion":
+        print("Simulación: no se escribió nada. Para aplicar, repetí con --confirm.")
+    else:
+        print(f"Aplicado y verificado con una nueva lectura (versión {result['updated_at']}).")
+        print(f"Respaldo del estado anterior: {result['backup']}")
+
+
+def report(workout_id, force):
+    folder = runtime.ROOT / "data"
+    preferences = load_preferences(folder / "preferences.json")
+    targets = []
+    if workout_id:
+        client = HevyClient(runtime.load_key())
+        targets.append(client.workout(workout_id))
+    else:
+        result = cloud.pull(cloud.CloudClient(runtime.load_read_auth(), os.environ.get("CLOUD_API_URL", cloud.DEFAULT_URL)),
+                            folder / "cloud-workouts.json", folder / "cloud-cursor.json", private_write)
+        print(f"Webhook: {result['added']} nuevos, {result['total']} en total.")
+        targets = list(cloud.read_json(folder / "cloud-workouts.json", {"workouts": {}})["workouts"].values())
+        if not targets:
+            print("No hay entrenamientos recibidos para reportar.")
+            return
+        client = HevyClient(runtime.load_key())
+    print("Consultando historial de Hevy…", flush=True)
+    history = client.workouts()
+    dated = [timestamp(w["start_time"]) for w in targets if w.get("start_time")]
+    earliest = (min(dated) if dated else datetime.now(timezone.utc)) - timedelta(days=28)
+    relevant = targets + [w for w in history if w.get("start_time") and timestamp(w["start_time"]) >= earliest]
+    templates = {}
+    for template_id in sorted({e["exercise_template_id"] for w in relevant for e in w.get("exercises", [])}):
+        try:
+            templates[template_id] = client.exercise(template_id)
+        except NotFound:
+            continue
+    cache = {}
+
+    def load_routine(routine_id):
+        if routine_id not in cache:
+            try:
+                cache[routine_id] = client.routine(routine_id)
+            except NotFound:
+                cache[routine_id] = None
+        return cache[routine_id]
+
+    result = session_report.generate(targets, history, load_routine, templates, preferences, folder / "reports",
+                                     private_write, datetime.now(timezone.utc), force)
+    print(f"Reportes generados: {len(result['generated'])}. Sin cambios: {len(result['unchanged'])}.")
+    for generated in result["generated"]:
+        print(f"  {folder / 'reports' / (generated.lower() + '.md')}")
