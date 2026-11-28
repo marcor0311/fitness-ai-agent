@@ -2,13 +2,14 @@
 
 **Lift Intelligence** compara las series de un entrenamiento con tu historial de Hevy. El agente genera un reporte interactivo y te envía un enlace privado por correo.
 
-[Probar con datos de muestra](#probar-el-reporte) · [Configurar la entrega por correo](#lift-intelligence-por-correo)
+- [Probar con datos de muestra](#probar-el-reporte)
+- [Configurar la entrega por correo](#lift-intelligence-por-correo)
 
 ## Del entrenamiento al reporte
 
-![Hevy envía el ID de la sesión al Worker por webhook. El Worker consulta el detalle en la API oficial de Hevy y lo guarda en D1. El agente toma la sesión del Worker, publica el análisis y envía por Gmail el enlace firmado al reporte React.](docs/architecture/diagrams/lift-intelligence.svg)
+![Entrenás y registrás la sesión en Hevy. Hevy envía el ID de la sesión al Worker por webhook. El Worker consulta el detalle en la API oficial de Hevy y lo guarda en D1. El agente toma la sesión del Worker, publica el análisis y envía por Gmail el enlace privado. Abrís el enlace y revisás tu reporte en Lift Intelligence.](docs/architecture/diagrams/lift-intelligence.svg)
 
-Hevy avisa al Worker con el `workoutId`. El Worker recupera el detalle con `GET /v1/workouts/{workoutId}` y lo guarda en D1. El entorno de ejecución del agente está por definir. [Arquitectura](docs/architecture/overview.md) · [API oficial de Hevy](https://developers.hevy.com/docs)
+Hevy avisa al Worker con el `workoutId`. El Worker recupera el detalle con `GET /v1/workouts/{workoutId}` y lo guarda en D1. El entorno de ejecución del agente está por definir. [Arquitectura](docs/architecture/overview.md) y [API oficial de Hevy](https://developers.hevy.com/docs).
 
 ## Qué encontrás en Lift Intelligence
 
