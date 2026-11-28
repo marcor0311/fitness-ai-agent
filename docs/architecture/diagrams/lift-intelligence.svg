@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="378" viewBox="0 0 960 378" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="476" viewBox="0 0 960 476" role="img" aria-labelledby="title description">
   <title id="title">Del entrenamiento al reporte</title>
   <desc id="description">El usuario entrena y Hevy avisa al Cloudflare Worker al terminar la sesión. El Worker recupera las métricas de Hevy. El Fitness Report Agent compara la sesión con el historial y Gmail entrega el enlace privado al reporte interactivo de Lift Intelligence.</desc>
 
@@ -10,7 +10,6 @@
       text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
       .stage { fill: #284f79; font-size: 14px; font-weight: 700; letter-spacing: 1.15px; }
       .card { fill: #fff; stroke: #becfe3; stroke-width: 1.5; }
-      .report { fill: #eef6ff; stroke: #a8c5e6; stroke-width: 1.5; }
       .agent { fill: #102d50; }
       .title { fill: #162a43; font-size: 21px; font-weight: 700; letter-spacing: -.35px; }
       .copy { fill: #435b75; font-size: 16px; }
@@ -22,21 +21,19 @@
     </style>
   </defs>
 
-  <rect x="1" y="1" width="958" height="376" rx="22" fill="#f7faff" stroke="#c0d0e3" stroke-width="2"/>
-
+  <rect x="1" y="1" width="958" height="474" rx="22" fill="#f7faff" stroke="#c0d0e3" stroke-width="2"/>
   <text class="stage" x="32" y="38">ENTRENAMIENTO Y DATOS DE LA SESIÓN</text>
-  <text class="stage" x="32" y="220">ANÁLISIS Y ENTREGA DEL REPORTE</text>
 
   <g aria-hidden="true">
     <path class="edge" d="M278 112h75"/>
     <path class="edge" d="M603 112h75"/>
-    <path class="edge" d="M805 164v75"/>
-    <path class="edge" d="M682 294h-75"/>
-    <path class="edge" d="M357 294h-75"/>
+    <path class="edge" d="M805 164v45"/>
+    <path class="edge" d="M480 316v25"/>
+    <path class="edge" d="M603 396h75"/>
   </g>
   <text class="handoff" x="642" y="98" text-anchor="middle">Avisa</text>
-  <text class="handoff" x="789" y="202" text-anchor="end">Datos de la sesión</text>
-  <text class="handoff" x="318" y="280" text-anchor="middle">Enlace</text>
+  <text class="handoff" x="789" y="190" text-anchor="end">Datos de la sesión</text>
+  <text class="handoff" x="642" y="382" text-anchor="middle">Enlace</text>
 
   <g transform="translate(32 61)">
     <rect class="card" width="246" height="103" rx="15"/>
@@ -69,19 +66,18 @@
     <text class="copy" x="17" y="87">las métricas de la sesión.</text>
   </g>
 
-  <g transform="translate(682 243)">
-    <rect class="agent" width="246" height="103" rx="15"/>
+  <g transform="translate(357 213)">
+    <rect class="agent" width="571" height="103" rx="15"/>
     <g fill="#7abbff" transform="translate(17 16)">
       <rect y="17" width="7" height="10" rx="2"/>
       <rect x="9" y="1" width="7" height="26" rx="2"/>
       <rect x="18" y="10" width="7" height="17" rx="2"/>
     </g>
-    <text class="title agent-title" x="56" y="37" style="font-size:19px">Fitness Report Agent</text>
-    <text class="copy agent-copy" x="17" y="66">Compara con tu historial</text>
-    <text class="copy agent-copy" x="17" y="87">y destaca tus avances.</text>
+    <text class="title agent-title" x="56" y="37">Fitness Report Agent</text>
+    <text class="copy agent-copy" x="56" y="68">Compara la sesión con tu historial y destaca tus avances.</text>
   </g>
 
-  <g transform="translate(357 243)">
+  <g transform="translate(357 345)">
     <rect class="card" width="246" height="103" rx="15"/>
     <g class="icon" transform="translate(17 17)">
       <rect y="1" width="25" height="20" rx="4"/>
@@ -92,8 +88,8 @@
     <text class="copy" x="17" y="87">al reporte.</text>
   </g>
 
-  <g transform="translate(32 243)">
-    <rect class="report" width="246" height="103" rx="15"/>
+  <g transform="translate(682 345)">
+    <rect class="card" width="246" height="103" rx="15"/>
     <g class="icon" transform="translate(17 17)">
       <rect width="24" height="22" rx="3"/>
       <path d="M0 5h24M4 17l5-5 4 3 6-6"/>
