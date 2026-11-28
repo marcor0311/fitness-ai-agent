@@ -132,6 +132,10 @@ class Store:
         row = self.db.execute("SELECT fingerprint, deleted_at FROM workouts WHERE id = ?", (wid,)).fetchone()
         if row and row["fingerprint"] == print_ and row["deleted_at"] is None:
             return "unchanged"
+        # Borrado en Hevy: un aviso viejo del webhook o un archivo local no lo revive. Solo la API oficial
+        # (source "hevy") confirma que sigue existiendo.
+        if row and row["deleted_at"] is not None and source != "hevy":
+            return "unchanged"
         with self.db:
             self.db.execute(
                 """INSERT INTO workouts (id, routine_id, title, start_time, end_time, updated_at, fingerprint, source,
@@ -250,6 +254,24 @@ class Store:
                  "analysis_version": row["analysis_version"], "context": json.loads(row["context_json"]),
                  "report": json.loads(row["report_json"]) if row["report_json"] else None,
                  "created_at": row["created_at"]} for row in rows]
+
+    def refresh_deterministic(self, workout_id, context):
+        """Actualiza el contexto de la última versión si es determinista y tiene la misma huella y análisis.
+
+        Devuelve "updated", "unchanged" o None cuando hace falta una versión nueva.
+        """
+        wid = workout_id.lower()
+        latest = self.db.execute("""SELECT revision, analysis_version, fingerprint, context_json, report_json FROM reports
+                                    WHERE workout_id = ? ORDER BY revision DESC LIMIT 1""", (wid,)).fetchone()
+        if not latest or latest["report_json"] is not None or (latest["analysis_version"], latest["fingerprint"]) \
+                != (context["analysis_version"], context["workout"]["fingerprint"]):
+            return None
+        if latest["context_json"] == dumps(context):
+            return "unchanged"
+        with self.db:
+            self.db.execute("UPDATE reports SET context_json = ? WHERE workout_id = ? AND revision = ?",
+                            (dumps(context), wid, latest["revision"]))
+        return "updated"
 
     def has_model_report(self, workout_id):
         return self.db.execute("SELECT 1 FROM reports WHERE workout_id = ? AND report_json IS NOT NULL LIMIT 1",
@@ -374,10 +396,11 @@ def rebuild_reports(store, build, *, timezone_name="America/Costa_Rica", log=pri
     """Versión determinista (sin texto del modelo) del reporte de cada sesión pasada de una rutina.
 
     Sirve para que history.reports tenga con qué comparar desde el primer análisis. No toca entregas ni
-    reemplaza un reporte con texto del modelo: add_report solo agrega versión si cambia la huella o el análisis.
+    reemplaza un reporte con texto del modelo. Si ya hay una versión determinista, actualiza su contexto en el
+    lugar (por ejemplo, cuando llegan capturas nuevas con el orden de los ejercicios) en vez de sumar versiones.
     """
     history, templates = store.workouts(), store.templates()
-    result = {"saved": 0, "skipped": []}
+    result = {"saved": 0, "updated": 0, "unchanged": 0, "skipped": []}
     for workout in history:
         if not workout.get("routine_id") or not workout.get("end_time"):
             continue
@@ -389,9 +412,12 @@ def rebuild_reports(store, build, *, timezone_name="America/Costa_Rica", log=pri
         except Exception as error:  # Una sesión rara no debe frenar el resto.
             result["skipped"].append(f"{workout['id'][:8]}: {error}")
             continue
-        store.add_report(workout["id"], context, None, {"source": "store reports", "deterministic": True},
-                         routine_id=workout["routine_id"], created_at=workout["end_time"])
-        result["saved"] += 1
+        outcome = store.refresh_deterministic(workout["id"], context)
+        if outcome is None:
+            store.add_report(workout["id"], context, None, {"source": "store reports", "deterministic": True},
+                             routine_id=workout["routine_id"], created_at=workout["end_time"])
+            outcome = "saved"
+        result[outcome] += 1
     return result
 
 
