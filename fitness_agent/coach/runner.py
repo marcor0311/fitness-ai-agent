@@ -197,8 +197,11 @@ class Runner:
             targets = [hevy.workout(workout_id)]
         else:
             cloud_client = cloud.CloudClient(self.load_read_auth(), os.environ.get("CLOUD_API_URL", cloud.DEFAULT_URL))
-            result = cloud.pull(cloud_client, self.data / "cloud-workouts.json", self.data / "cloud-cursor.json", self.write)
+            result = cloud.pull(cloud_client, self.data / "cloud-workouts.json", self.data / "cloud-cursor.json", self.write,
+                                db=self.db)
             self.log(f"Webhook: {result['added']} nuevos, {result['total']} recibidos en total.")
+            if result.get("ack_error"):
+                self.log(f"  La nube conserva los entrenamientos descargados: {result['ack_error']}")
             received = cloud.read_json(self.data / "cloud-workouts.json", {"workouts": {}})["workouts"].values()
             targets = self.pending(list(received))
 
@@ -237,6 +240,7 @@ class Runner:
                                  fingerprint=context["workout"]["fingerprint"], context=context,
                                  meta=state["meta"], original_chart=chart)
                     self.save(wid, entry)
+                    self.share(workout, source["templates"])
                 if state["meta"].get("fallback"):
                     self.log("  Informe determinista generado sin comentario del modelo.")
             except (CoachError, HevyError) as error:
@@ -252,9 +256,38 @@ class Runner:
                 send_pending(wid, entry)
         return summary
 
+    def cloud_url(self):
+        return os.environ.get("CLOUD_API_URL", cloud.DEFAULT_URL)
+
+    def share(self, workout, templates):
+        """Sube a la nube lo mínimo para reconstruir historial y base: resumen, base de la rutina y catálogo.
+
+        La copia local es la fuente de verdad: si falla, se registra y `store push` lo reconcilia después.
+        """
+        try:
+            auth, url = self.load_report_auth(), self.cloud_url()
+            summary = metrics.workout_summary(workout, templates)
+            if summary:
+                cloud.put_summaries(auth, [summary], url)
+            capture = self.saved_order(workout["id"])
+            order = {"exercises": capture["exercises"]} if isinstance(capture, dict) and capture.get("exercises") else None
+            cloud.put_baseline(auth, {k: v for k, v in workout.items() if k != "enrichment"}, order, url)
+            used = {str(item.get("exercise_template_id") or "").lower() for item in workout.get("exercises", [])}
+            cloud.put_templates(auth, [dict(value, id=name) for name, value in templates.items()
+                                       if name.lower() in used and value], url)
+        except (CoachError, HevyError, OSError, ValueError) as error:
+            self.log(f"  Resumen en la nube pendiente: {error}")
+
     @staticmethod
     def ready(entry):
         return entry.get("status") == "analyzed" and entry.get("analysis_version") == metrics.VERSION
+
+    def remote_delivery(self, wid, status, message_id=None):
+        try:
+            cloud.put_delivery(self.load_report_auth(), wid, status, message_id, self.cloud_url())
+        except (CoachError, HevyError, OSError) as error:
+            # Local state already blocks a resend from this machine; the cloud keeps "sending", which also blocks it.
+            self.log(f"  Estado de envío en la nube sin actualizar: {error}")
 
     def _deliver(self, wid, entry, recipient, summary):
         if self.ledger(wid).get("status") in NONRETRYABLE:
@@ -277,6 +310,24 @@ class Runner:
         message = gmail.build_message(sender, recipient, f"Lift Intelligence | {title}",
                                       notification["text"], notification["html"], wid,
                                       sender_name="Lift Intelligence")
+        # The cloud keeps the delivery state so no other machine or restored copy sends twice.
+        try:
+            auth = self.load_report_auth()
+            remote = (cloud.get_delivery(auth, wid, self.cloud_url()) or {}).get("status")
+            if remote not in NONRETRYABLE:
+                remote = cloud.put_delivery(auth, wid, "sending", base_url=self.cloud_url())
+                remote = None if remote == "sending" else remote
+        except (CoachError, HevyError, OSError) as error:
+            entry.update(status="analyzed", last_error=str(error))
+            self.save(wid, entry)
+            self.log(f"  Correo pospuesto: no se pudo registrar el envío en la nube ({error})")
+            summary["deferred"].append(wid)
+            return
+        if remote in NONRETRYABLE:
+            entry.update(status=remote, last_error="La nube ya registra este envío.")
+            self.save(wid, entry)
+            self.log("  La nube ya registra un envío de este entrenamiento; no se reenvía.")
+            return
         # Persist before any send. A crash after submission leaves a non-retryable state.
         entry.update(status="sending", send_attempt_at=now().isoformat())
         self.save(wid, entry)
@@ -285,22 +336,26 @@ class Runner:
         except GmailUnavailable as error:
             entry.update(status="analyzed", last_error=str(error))
             self.save(wid, entry)
+            self.remote_delivery(wid, "analyzed")
             self.log(f"  Correo pospuesto: {error}")
             summary["deferred"].append(wid)
             return
         except GmailAmbiguous as error:
             entry.update(status="uncertain", last_error=str(error))
             self.save(wid, entry)
+            self.remote_delivery(wid, "uncertain")
             self.log(f"  Correo sin confirmar: {error}")
             summary["failed"].append(wid)
             return
         except CoachError as error:
             entry.update(status="analyzed", last_error=str(error))
             self.save(wid, entry)
+            self.remote_delivery(wid, "analyzed")
             self.log(f"  Correo no enviado: {error}")
             summary["failed"].append(wid)
             return
         entry.update(status="sent", sent_at=now().isoformat(), gmail_message_id=message_id)
         self.save(wid, entry)
+        self.remote_delivery(wid, "sent", message_id)
         self.log(f"  Correo enviado a {recipient}.")
         summary["sent"].append(wid)

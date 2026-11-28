@@ -338,3 +338,14 @@ def open_default(root):
     return Store(default_path(root))
 
 
+
+def cloud_state(store, summarize):
+    """Lo mínimo que la nube conserva del historial: resúmenes, catálogo y la última sesión de cada rutina."""
+    templates = store.templates()
+    workouts = store.workouts()
+    summaries = [item for item in (summarize(workout, templates) for workout in workouts) if item]
+    baselines = {}
+    for workout in workouts:  # Orden cronológico: queda la más reciente de cada rutina.
+        if workout.get("routine_id"):
+            baselines[workout["routine_id"]] = workout
+    return summaries, [dict(value, id=name) for name, value in templates.items()], list(baselines.values())

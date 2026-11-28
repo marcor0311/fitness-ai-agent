@@ -63,5 +63,5 @@ Si se pierde la Mac, se reconstruye con `store backfill` desde Hevy y D1 conserv
 
 1. Hecho: SQLite local, importación de los archivos existentes y carga inicial desde Hevy: `store import`, `store backfill`, `store status`.
 2. Hecho: `coach run` lee el historial y el catálogo de SQLite. Si la base nunca tuvo una carga completa, la hace una vez. Después cada ejecución pide a Hevy solo el entrenamiento nuevo y los ejercicios que falten en el catálogo. Guarda cada versión del reporte y cada estado de entrega en SQLite, además del registro `data/coach/<id>.json`.
-3. Confirmación de descarga y recortes en D1, tablas `deliveries`, `workout_summaries` y `routine_baselines`, y retiro de `charts`.
+3. Hecho en código, pendiente de desplegar: confirmación de descarga (`POST /api/workouts/ack`), retención por cron, tablas `deliveries`, `workout_summaries`, `routine_baselines` y `exercise_templates`, retiro de `charts` y de `heart-rate --publish`. `store push` sube el historial resumido.
 4. Comparación contra reportes anteriores en el análisis.

@@ -212,6 +212,21 @@ class RunnerTest(unittest.TestCase):
         self.runner = runner.Runner(root, private_write, lambda: "k", lambda: "Bearer x",
                                     log=lambda m: None, load_report_auth=lambda: "Bearer upload")
         runner.save_settings(since="2026-11-20T00:00:00+00:00", email="me@example.com")
+        # The cloud state is a fake in memory: delivery gate, summaries, baselines and catalog.
+        self.remote = {}
+
+        def put(auth, wid, status, message=None, base_url=None):
+            if self.remote.get(wid) not in ("sent", "uncertain") or status in ("sent", "uncertain"):
+                self.remote[wid] = status
+            return self.remote[wid]
+
+        get = mock.Mock(side_effect=lambda auth, wid, base_url=None: (
+            {"status": self.remote[wid]} if wid in self.remote else None))
+        cloud_state = mock.patch.multiple(runner.cloud, get_delivery=get, put_delivery=mock.Mock(side_effect=put),
+                                          put_summaries=mock.DEFAULT, put_baseline=mock.DEFAULT,
+                                          put_templates=mock.DEFAULT)
+        self.cloud = dict(cloud_state.start(), get_delivery=get)
+        self.addCleanup(cloud_state.stop)
 
     def test_pending_skips_old_sent_and_ambiguous_entries(self):
         workout, _, _ = sample.synthetic()
@@ -238,6 +253,7 @@ class RunnerTest(unittest.TestCase):
             self.assertEqual(summary[bucket], ["w"])
             self.assertEqual(self.runner.ledger("w")["status"], status)
             self.runner.ledger_path("w").unlink()
+            self.remote.clear()
 
     def test_manual_run_persists_before_send_and_skips_a_second_invocation(self):
         workout, history, templates = sample.synthetic()
@@ -274,10 +290,33 @@ class RunnerTest(unittest.TestCase):
         self.assertNotIn("Overall Performance Change", html)
         self.assertEqual(list(messages[0].iter_attachments()), [])
         self.assertEqual(self.runner.ledger(workout["id"])["analysis_version"], "8.0")
+        self.assertEqual(self.remote[workout["id"]], "sent")
+        self.cloud["put_summaries"].assert_called_once()
+        self.cloud["put_baseline"].assert_called_once()
         with runner.store.Store(self.runner.data / "fitness.db") as db:
             self.assertEqual(db.delivery(workout["id"])["status"], "sent")
             self.assertEqual(db.delivery(workout["id"])["gmail_message_id"], "gmail-1")
             self.assertEqual(db.counts()["reports"], 1)
+
+    def test_cloud_delivery_blocks_a_second_machine(self):
+        entry = {"status": "analyzed", "context": metrics.build(*sample.synthetic())}
+        self.remote["w"] = "sent"
+        summary = {"sent": [], "deferred": [], "failed": []}
+        with mock.patch.object(runner.cloud, "publish_report", return_value={"text": "t", "html": "<a>h</a>"}), \
+                mock.patch.object(runner.gmail, "send") as send:
+            self.runner._deliver("w", dict(entry), "me@example.com", summary)
+        send.assert_not_called()
+        self.assertEqual(self.runner.ledger("w")["status"], "sent")
+
+    def test_unreachable_cloud_defers_instead_of_sending(self):
+        entry = {"status": "analyzed", "context": metrics.build(*sample.synthetic())}
+        summary = {"sent": [], "deferred": [], "failed": []}
+        self.cloud["get_delivery"].side_effect = HevyError("offline")
+        with mock.patch.object(runner.cloud, "publish_report", return_value={"text": "t", "html": "<a>h</a>"}), \
+                mock.patch.object(runner.gmail, "send") as send:
+            self.runner._deliver("w", dict(entry), "me@example.com", summary)
+        send.assert_not_called()
+        self.assertEqual(summary["deferred"], ["w"])
 
     def test_history_comes_from_sqlite_after_the_first_backfill(self):
         workout, history, templates = sample.synthetic()

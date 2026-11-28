@@ -179,6 +179,7 @@ The download queries every page of the history to filter by date without relying
 ```sh
 python3 -m fitness_agent store backfill   # full Hevy history and exercise catalog into data/fitness.db
 python3 -m fitness_agent store import     # copy existing data/ files (webhook workouts, heart rate, coach ledgers)
+python3 -m fitness_agent store push       # upload summaries, catalog and each routine's latest session to the Worker
 python3 -m fitness_agent store status
 ```
 

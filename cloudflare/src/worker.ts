@@ -1,6 +1,6 @@
-import { handleCharts } from "./charts.ts";
 import { json } from "./http.ts";
 import { handleReports } from "./reports.ts";
+import { cleanup, handleState } from "./state.ts";
 import type { Env, ExecutionContext } from "./types.ts";
 import { drain, handleWorkouts } from "./workouts.ts";
 
@@ -15,13 +15,14 @@ export default {
       return env.REPORT_ASSETS.fetch(request);
     }
     if (url.pathname === "/health" && request.method === "GET") return json({ ok: true });
-    if (url.pathname.startsWith("/hr/") || url.pathname.startsWith("/api/charts/")) {
-      return handleCharts(request, env, url);
+    if (/^\/api\/(?:deliveries\/|summaries$|exercise-templates$|baselines\/)/.test(url.pathname)) {
+      try { return await handleState(request, env, url); }
+      catch { console.error("state_storage_unavailable"); return json({ error: "storage_unavailable" }, 503); }
     }
-    if (url.pathname === "/webhooks/hevy" || url.pathname === "/api/workouts") {
+    if (url.pathname === "/webhooks/hevy" || url.pathname === "/api/workouts" || url.pathname === "/api/workouts/ack") {
       return handleWorkouts(request, env, ctx, url);
     }
     return json({ error: "not_found" }, 404);
   },
-  async scheduled(_event: unknown, env: Env) { await drain(env); },
+  async scheduled(_event: unknown, env: Env) { await drain(env); await cleanup(env); },
 };

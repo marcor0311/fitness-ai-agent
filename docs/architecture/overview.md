@@ -17,7 +17,7 @@
 | --- | --- |
 | [`fitness_agent/commands/`](../../fitness_agent/commands/) | Uso local. El CLI interpreta argumentos y deriva a sincronización, rutinas, coach, gimnasio o captura de pulso. |
 | [`fitness_agent/coach/`](../../fitness_agent/coach/) | Métricas, interpretación validada, adaptación al contrato y coordinación de publicación y correo. |
-| [`cloudflare/src/`](../../cloudflare/src/) | Worker TypeScript. `worker.ts` enruta, `workouts.ts` recibe y recupera eventos, `reports.ts` publica y autoriza reportes, `charts.ts` sirve gráficas independientes. |
+| [`cloudflare/src/`](../../cloudflare/src/) | Worker TypeScript. `worker.ts` enruta, `workouts.ts` recibe y recupera eventos, `reports.ts` publica y autoriza reportes, `state.ts` guarda entregas, resúmenes y bases, y aplica la retención. |
 | [`shared/`](../../shared/) | Contrato, validación de entrada, notificación y tema de frecuencia usados por más de un entorno. |
 | [`frontend/`](../../frontend/) | React y TypeScript. `src/` contiene las piezas del reporte, `web/` las entradas privada y autónoma, `gym/` las interfaces locales 3D y `tools/orb-editor/` el editor del orbe. |
 
