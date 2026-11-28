@@ -52,7 +52,7 @@ Las ediciones de Hevy generan una versión nueva del reporte y conservan la ante
 
 ## Sincronización
 
-1. Hevy avisa al Worker, que guarda el entrenamiento en D1.
+1. Hevy avisa al Worker, que guarda el entrenamiento en D1. En ese momento también pide el pulso al perfil público de Hevy Web (una petición, sin reintentos) y, si el entrenamiento sigue siendo el último del perfil, lo adjunta como `enrichment`. Si falla, el entrenamiento se guarda igual, sin pulso.
 2. La Mac lo descarga a SQLite y confirma. Recién entonces D1 puede borrar el entrenamiento completo.
 3. La Mac calcula con el historial local, guarda la versión del reporte y publica en D1 el reporte, el resumen y la base de la rutina.
 4. Antes de enviar el correo, la entrega queda registrada en los dos lados.
@@ -67,3 +67,4 @@ Si se pierde la Mac, se reconstruye con `store backfill` desde Hevy y D1 conserv
 4. Hecho: antes de analizar, `coach run` agrega el hecho `history.reports` con los últimos tres reportes de la rutina, del más reciente al más viejo, leídos de SQLite. Incluye el cambio de rendimiento, el cambio por ejercicio y, si el modelo los escribió, el titular, los títulos del veredicto y las oportunidades. El analista lo usa para hablar de patrones entre sesiones y para retomar oportunidades anteriores. [Implementación](../../fitness_agent/coach/memory.py)
 5. Hecho: `store captures` trae de Hevy Web (`GET /workout/{id}`, primero en mayúsculas y luego en minúsculas, porque distingue la capitalización) la hora de cada serie de los entrenamientos sin captura. Va del más reciente al más viejo, una petición cada 3 segundos (unas 100 por ventana de 5 minutos), se detiene ante un 429 sin reintentar y la siguiente ejecución sigue con lo que falte. El pulso no se puede recuperar así: solo `heart-rate <id>` lo trae, mientras el entrenamiento sea el último del perfil. `store import` también lee `data/hevy-web/`.
 6. Hecho: `store reports` guarda la versión determinista (sin texto del modelo) del reporte de cada sesión pasada, para que `history.reports` tenga contra qué comparar desde el primer análisis. No reemplaza reportes con texto del modelo ni toca entregas.
+8. Hecho en código, pendiente de desplegar: el Worker captura el pulso al llegar el webhook (`cloudflare/src/pulse.ts`), con el mismo formato que `snapshot_from_chart`. Necesita los secretos `HEVY_WEB_API_KEY` y `HEVY_USERNAME`; sin ellos no pide nada. Así el pulso no depende de cuándo corra `coach run` en la Mac.

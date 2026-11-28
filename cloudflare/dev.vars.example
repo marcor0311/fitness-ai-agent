@@ -8,3 +8,8 @@ CHART_UPLOAD_AUTH="Bearer reemplazar-por-un-tercer-secreto-aleatorio"
 
 # Independent, random secret of at least 32 characters for private report links.
 REPORT_SIGNING_KEY=replace-with-a-random-report-signing-key
+
+# Pulso desde el perfil público de Hevy Web al llegar el webhook. La clave es la fija de la web (la misma
+# para cualquier visitante); el usuario es el de tu perfil público. Sin ellos, se guarda sin pulso.
+HEVY_WEB_API_KEY=""
+HEVY_USERNAME=""

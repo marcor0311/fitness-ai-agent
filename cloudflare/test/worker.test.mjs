@@ -347,3 +347,57 @@ test("the standalone chart routes are retired", async () => {
   assert.equal((await f.view("/hr/" + "a".repeat(43))).status, 404);
   assert.equal((await f.put(`/api/charts/${ID}`, {})).status, 404);
 });
+
+const LAST = {
+  id: ID.toUpperCase(), start_time: 1795458000, end_time: 1795461600,
+  exercises: [
+    { title: "Leg Press", exercise_template_id: "T2", sets: [{ completed_at: "2026-11-23T17:50:00Z" }] },
+    { title: "Squat", exercise_template_id: "T1", sets: [{ completed_at: "2026-11-23T17:10:00Z" }, { completed_at: null }] },
+  ],
+  biometrics: { average_heart_rate: 130, total_calories: 400, heart_rate_samples: [{ bpm: 120 }] },
+};
+
+function pulseFetch(profile, calls = []) {
+  return async (url, options) => {
+    calls.push({ url, options });
+    if (url.includes("/public_user_profile/")) return profile instanceof Response ? profile : Response.json(profile);
+    return Response.json(workout());
+  };
+}
+
+test("the webhook stores the latest workout's heart rate with the workout", async () => {
+  const f = fixture();
+  Object.assign(f.env, { HEVY_WEB_API_KEY: "web-key", HEVY_USERNAME: "athlete" });
+  await f.sql.prepare("INSERT INTO webhook_events (workout_id, received_at) VALUES (?, ?)").run(ID, 1);
+  const calls = [];
+  await processWorkout(f.env, ID, pulseFetch({ last_workout: LAST }, calls));
+  const stored = JSON.parse(f.sql.prepare("SELECT payload_json FROM workouts").get().payload_json);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[1].options.headers["X-Api-Key"], "web-key");
+  assert.equal(calls[1].options.headers["api-key"], undefined);
+  assert.deepEqual(stored.enrichment.exercises.map(e => e.title), ["Squat", "Leg Press"]);
+  assert.deepEqual(stored.enrichment.exercises[0].completed_at, ["2026-11-23T17:10:00.000Z"]);
+  assert.equal(stored.enrichment.start, "2026-11-23T18:20:00.000Z");
+  assert.equal(stored.enrichment.biometrics.average_heart_rate, 130);
+});
+
+test("a profile failure, another latest workout, or no pulse stores the workout without it", async () => {
+  for (const profile of [new Response(null, { status: 429 }), { last_workout: { ...LAST, id: crypto.randomUUID() } },
+                         { last_workout: { ...LAST, biometrics: {} } }]) {
+    const f = fixture();
+    Object.assign(f.env, { HEVY_WEB_API_KEY: "web-key", HEVY_USERNAME: "athlete" });
+    await f.sql.prepare("INSERT INTO webhook_events (workout_id, received_at) VALUES (?, ?)").run(ID, 1);
+    await processWorkout(f.env, ID, pulseFetch(profile));
+    const stored = JSON.parse(f.sql.prepare("SELECT payload_json FROM workouts").get().payload_json);
+    assert.equal(stored.enrichment, undefined);
+    assert.equal(f.sql.prepare("SELECT status FROM webhook_events").get().status, "processed");
+  }
+});
+
+test("without the Hevy Web settings the profile is never requested", async () => {
+  const f = fixture();
+  await f.sql.prepare("INSERT INTO webhook_events (workout_id, received_at) VALUES (?, ?)").run(ID, 1);
+  const calls = [];
+  await processWorkout(f.env, ID, pulseFetch({ last_workout: LAST }, calls));
+  assert.equal(calls.length, 1);
+});

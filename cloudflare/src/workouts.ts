@@ -1,4 +1,5 @@
 import { authorized, clock, errorStatus, json, limitedBody, UUID } from "./http.ts";
+import { latestPulse } from "./pulse.ts";
 import type { Env, ExecutionContext } from "./types.ts";
 
 async function smallJson(request: Request): Promise<{ workoutId?: unknown; cursor?: unknown }> {
@@ -36,6 +37,10 @@ export async function processWorkout(env: Env, workoutId: string, hevyFetch = fe
     const workout = (data?.workout || data) as Record<string, unknown> | null;
     if (!workout || typeof workout.id !== "string" || workout.id.toLowerCase() !== workoutId
         || typeof workout.title !== "string" || !Array.isArray(workout.exercises)) throw new Error();
+    // Heart rate is only public while this is the profile's latest workout: ask now, once.
+    // A failure never blocks the workout; it is stored without it.
+    const enrichment = await latestPulse(env, workoutId, hevyFetch);
+    if (enrichment) workout.enrichment = enrichment;
     failure = "storage_write_failed";
     // Fence stale consumers: a worker whose lease expired cannot overwrite a newer result.
     await env.DB.batch([
