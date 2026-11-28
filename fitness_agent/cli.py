@@ -1,6 +1,7 @@
 """Parse the fitness agent CLI and dispatch its commands."""
 
 import argparse
+import sqlite3
 import sys
 
 from .commands import coach, gym, pulse, training
@@ -27,6 +28,10 @@ def main(argv=None):
     report_parser = sub.add_parser("report", help="Generar el reporte de cada entrenamiento recibido.")
     report_parser.add_argument("--workout", help="Reportar un entrenamiento concreto de Hevy por ID.")
     report_parser.add_argument("--force", action="store_true", help="Regenerar aunque no haya cambios.")
+    store_parser = sub.add_parser("store", help="Copia local completa en SQLite (data/fitness.db).")
+    store_parser.add_argument("action", choices=("import", "backfill", "status"), help=(
+        "import: copiar los archivos existentes de data/; backfill: descargar todo el historial y el catálogo "
+        "de Hevy; status: contar lo guardado."))
     routine_parser = sub.add_parser("routine", help="Exportar o aplicar cambios de una rutina.")
     routine_sub = routine_parser.add_subparsers(dest="action", required=True)
     export_parser = routine_sub.add_parser("export", help="Guardar la rutina actual como archivo editable.")
@@ -81,6 +86,8 @@ def main(argv=None):
             training.pull()
         elif args.command == "report":
             training.report(args.workout, args.force)
+        elif args.command == "store":
+            training.store_command(args.action)
         elif args.command == "heart-rate":
             pulse.heart_rate_command(args.workout, args.username, args.out, not args.no_browser, args.publish)
         elif args.command == "coach":
@@ -94,7 +101,7 @@ def main(argv=None):
         else:
             training.sync(args.weeks)
         return 0
-    except (HevyError, OSError, EOFError) as exc:
+    except (HevyError, OSError, EOFError, ValueError, sqlite3.Error) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:

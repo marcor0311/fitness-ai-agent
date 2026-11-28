@@ -2,6 +2,7 @@
 
 - [Preferencias de entrenamiento](business/training-preferences.md): qué respetar al ajustar las rutinas.
 - [Arquitectura](architecture/overview.md): datos, diagramas y decisiones que condicionan el proyecto.
+- [Almacenamiento](architecture/data-storage.md): qué guarda la copia local en SQLite y qué queda en la nube.
 - [Operación](operations/runbook.md): comandos y qué revisar cuando falta un entrenamiento.
 - [Pendientes](backlog.md): siguientes pasos con un resultado comprobable.
 - [Borrador de posibles agentes](draft.md): candidatos, alcance propuesto y decisiones abiertas antes de implementar.

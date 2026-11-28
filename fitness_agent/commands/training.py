@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import sys
 
-from .. import cloud, routines, runtime, session_report
+from .. import cloud, routines, runtime, session_report, store
 from ..hevy import HevyClient, HevyError, NotFound, select_routines
 from ..review import build_snapshot, load_preferences, render_report, timestamp
 from ..runtime import private_write
@@ -141,3 +141,23 @@ def report(workout_id, force):
     print(f"Reportes generados: {len(result['generated'])}. Sin cambios: {len(result['unchanged'])}.")
     for generated in result["generated"]:
         print(f"  {folder / 'reports' / (generated.lower() + '.md')}")
+
+
+def store_command(action):
+    with store.open_default(runtime.ROOT) as db:
+        if action == "import":
+            result = store.import_local(db, runtime.ROOT / "data")
+            print(f"Importados: {result['workouts']} entrenamientos, {result['heart_rate']} capturas de pulso, "
+                  f"{result['reports']} reportes y {result['deliveries']} estados de entrega.")
+            for item in result["skipped"]:
+                print(f"  Omitido: {item}")
+        elif action == "backfill":
+            result = store.backfill(db, HevyClient(runtime.load_key()))
+            print(f"Historial: {result['added']} nuevos, {result['updated']} actualizados, "
+                  f"{result['unchanged']} sin cambios, {result['deleted']} ya no están en Hevy. "
+                  f"Catálogo: {result['templates']} ejercicios.")
+        counts = db.counts()
+        span = f" ({counts['first'][:10]} a {counts['last'][:10]})" if counts["first"] else ""
+        print(f"{db.path}: {counts['workouts'] - counts['deleted_workouts']} entrenamientos{span}, "
+              f"{counts['exercise_templates']} ejercicios, {counts['heart_rate']} capturas de pulso, "
+              f"{counts['reports']} versiones de reportes, {counts['deliveries']} entregas.")
