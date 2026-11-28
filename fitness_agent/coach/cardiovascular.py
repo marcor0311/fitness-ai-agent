@@ -45,7 +45,7 @@ def normalize_samples(records, start, end):
     return sorted((offset, next(iter(rates))) for offset, rates in by_time.items() if len(rates) == 1), conflicts, rejected
 
 
-def match_completion_groups(raw, exercises, start, duration):
+def match_completion_groups(raw, exercises, start, duration, *, allow_overlap=False):
     grouped = defaultdict(list)
     for group in raw if isinstance(raw, list) else []:
         if not isinstance(group, dict):
@@ -65,7 +65,9 @@ def match_completion_groups(raw, exercises, start, duration):
             return []
         mapped.append((exercise, moments))
     mapped.sort(key=lambda pair: pair[1][0])
-    if any(previous[-1] >= following[0] for (_, previous), (_, following) in zip(mapped, mapped[1:])):
+    # The heart-rate windows need one exercise at a time; the order only needs each exercise's first set,
+    # so supersets and alternated exercises still get a position.
+    if not allow_overlap and any(previous[-1] >= following[0] for (_, previous), (_, following) in zip(mapped, mapped[1:])):
         return []
     return mapped
 
@@ -130,7 +132,8 @@ def execution_order(snapshot, workout, exercises, *, within_session=True):
             start, end = min(stamps), max(stamps)
         except (ValueError, HevyError, TypeError, KeyError, OverflowError, OSError):
             return {}
-    groups = match_completion_groups(snapshot.get("exercises") or [], exercises, start, (end - start).total_seconds())
+    groups = match_completion_groups(snapshot.get("exercises") or [], exercises, start, (end - start).total_seconds(),
+                                     allow_overlap=True)
     if len(groups) != len(exercises):
         return {}
     return {exercise["id"]: i + 1 for i, (exercise, _) in enumerate(groups)}
