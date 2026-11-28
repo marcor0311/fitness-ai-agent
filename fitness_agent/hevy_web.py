@@ -42,12 +42,19 @@ def public_workout(workout_id, opener=None, clock=time.time):
     completed_at es cuándo se marcó la serie: si el entrenamiento se registró después, cae fuera de start/end
     y no sirve como orden real (cardiovascular.execution_order lo descarta).
     """
-    # Hevy Web solo encuentra el ID en mayúsculas; la API oficial lo entrega en minúsculas.
-    workout_id = workout_id.strip().upper()
+    # Hevy Web distingue mayúsculas: cada entrenamiento conserva el ID tal como lo creó el dispositivo, y la API
+    # oficial lo entrega siempre en minúsculas. Se prueba en mayúsculas y, si no aparece, en minúsculas.
+    workout_id = workout_id.strip()
     if not workout_id:
         raise HevyError("Falta el ID del entrenamiento.")
-    return _public_get(f"/workout/{quote(workout_id, safe='')}",
-                       f"Hevy no encontró el entrenamiento público {workout_id}.", opener, clock)
+    variants = list(dict.fromkeys((workout_id.upper(), workout_id.lower())))
+    for index, variant in enumerate(variants):
+        try:
+            return _public_get(f"/workout/{quote(variant, safe='')}",
+                               f"Hevy no encontró el entrenamiento público {workout_id}.", opener, clock)
+        except NotFound:
+            if index == len(variants) - 1:
+                raise
 
 
 def _public_get(path, not_found, opener=None, clock=time.time):

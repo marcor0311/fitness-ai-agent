@@ -27,7 +27,7 @@ Es el contrato observado por el cliente [hevy_web.py](../../fitness_agent/hevy_w
 | Método y recurso en `https://api.hevyapp.com` | Datos que lee el código | Uso |
 | --- | --- | --- |
 | `GET /public_user_profile/{username}` | `last_workout`, ID, hora de inicio y fin, ejercicios, `sets[].completed_at` y `biometrics` cuando están presentes | `heart-rate <id>` verifica que el último entrenamiento tenga ese ID y guarda su captura. |
-| `GET /workout/{workoutId}` | Detalle de un entrenamiento público, incluidos `sets[].completed_at` cuando están disponibles | El ID va en mayúsculas (en minúsculas responde 404). `store captures` la usa para guardar el orden de todo el historial; el coach lee sus comparaciones desde esas capturas locales. |
+| `GET /workout/{workoutId}` | Detalle de un entrenamiento público, incluidos `sets[].completed_at` cuando están disponibles | Distingue mayúsculas: cada entrenamiento conserva el ID como lo creó el dispositivo y la API oficial lo da en minúsculas, así que se prueba en mayúsculas y luego en minúsculas. `store captures` la usa para guardar el orden de todo el historial; el coach lee sus comparaciones desde esas capturas locales. |
 
 El perfil solo aporta biometría del último entrenamiento visible. El detalle público por ID no aporta las muestras de pulso. La captura privada `data/heart-rate/<id>.json` conserva ID, fechas, datos biométricos disponibles y marcas de fin agrupadas por ejercicio. El coach exige que ID e intervalo coincidan antes de usar una captura para el entrenamiento actual. Sin marcas suficientes, presenta la posición como no disponible. Sin captura de pulso, el resto del análisis sigue funcionando.
 
