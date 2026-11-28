@@ -210,7 +210,8 @@ class RunnerTest(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
         self.runner = runner.Runner(root, private_write, lambda: "k", lambda: "Bearer x",
-                                    log=lambda m: None, load_report_auth=lambda: "Bearer upload")
+                                    log=lambda m: None, load_report_auth=lambda: "Bearer upload",
+                                    fetch_pulse=lambda wid: None)
         runner.save_settings(since="2026-11-20T00:00:00+00:00", email="me@example.com")
         # The cloud state is a fake in memory: delivery gate, summaries, baselines and catalog.
         self.remote = {}
@@ -371,6 +372,34 @@ class RunnerTest(unittest.TestCase):
         self.assertIsNone(result["summary"]["percent"])
         self.assertEqual(result["cardiovascular"]["device_average"], 132)
         self.assertEqual(self.runner.enrichment(workout["id"], {}), data)
+
+
+    def test_pulse_is_fetched_once_when_missing(self):
+        workout = sample.synthetic()[0]
+        pulse = {"id": workout["id"], "biometrics": {"heart_rate_samples": [{"bpm": 120}]}, "exercises": []}
+        calls = []
+        self.runner.fetch_pulse = lambda wid: calls.append(wid) or pulse
+        self.assertEqual(self.runner.enrichment(workout["id"], {}), pulse)
+        self.assertEqual(self.runner.enrichment(workout["id"], {}), pulse)
+        self.assertEqual(calls, [workout["id"]])
+        self.assertEqual(self.runner.db.heart_rate(workout["id"]), pulse)
+
+    def test_order_only_capture_is_upgraded_with_pulse(self):
+        workout = sample.synthetic()[0]
+        self.runner.db.put_heart_rate({"id": workout["id"], "biometrics": {}, "exercises": []})
+        pulse = {"id": workout["id"], "biometrics": {"heart_rate_samples": [{"bpm": 120}]}, "exercises": []}
+        self.runner.fetch_pulse = lambda wid: pulse
+        self.assertEqual(self.runner.enrichment(workout["id"], {}), pulse)
+
+    def test_pulse_failure_keeps_the_report_going(self):
+        workout = sample.synthetic()[0]
+        order = {"id": workout["id"], "biometrics": {}, "exercises": []}
+        self.runner.db.put_heart_rate(order)
+
+        def fail(wid):
+            raise HevyError("ya no es el último")
+        self.runner.fetch_pulse = fail
+        self.assertEqual(self.runner.enrichment(workout["id"], {}), order)
 
 
 if __name__ == "__main__":
