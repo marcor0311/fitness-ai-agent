@@ -11,7 +11,7 @@ from urllib.error import HTTPError
 from fitness_agent import cloud
 from fitness_agent.cli import main
 from fitness_agent.runtime import private_write
-from fitness_agent.hevy import ACTIVE_ROUTINES, HevyClient, HevyError, NoRedirects, select_routines
+from fitness_agent.hevy import ACTIVE_ROUTINES, HevyClient, HevyError, NoRedirects, RateLimited, select_routines
 from fitness_agent.review import build_snapshot, load_preferences, render_report
 
 
@@ -77,8 +77,17 @@ class ClientTests(unittest.TestCase):
             HevyClient("secret", opener=FakeOpener([error])).routines()
         self.assertNotIn("secret", str(caught.exception))
 
-    def test_retry_rate_limit(self):
-        error = HTTPError("https://api.hevyapp.com/v1/routines", 429, "rate limit", {"Retry-After": "1"}, BytesIO())
+    def test_rate_limit_stops_without_retrying(self):
+        error = HTTPError("https://api.hevyapp.com/v1/routines", 429, "rate limit", {}, BytesIO())
+        delays = []
+        fake = FakeOpener([error, {"page": 1, "page_count": 0, "routines": []}])
+        with self.assertRaises(RateLimited) as caught:
+            HevyClient("secret", opener=fake, sleep=delays.append).routines()
+        self.assertEqual((len(fake.requests), delays), (1, []))
+        self.assertIn("5 minutos", str(caught.exception))
+
+    def test_server_error_is_retried(self):
+        error = HTTPError("https://api.hevyapp.com/v1/routines", 503, "unavailable", {}, BytesIO())
         delays = []
         fake = FakeOpener([error, {"page": 1, "page_count": 0, "routines": []}])
         self.assertEqual(HevyClient("secret", opener=fake, sleep=delays.append).routines(), [])

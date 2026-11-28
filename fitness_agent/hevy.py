@@ -54,6 +54,10 @@ def select_routines(routines):
     return selected
 
 
+class RateLimited(HevyError):
+    """Límite de Hevy alcanzado: no reintentar hasta que pase la ventana de 5 minutos."""
+
+
 class HevyClient:
     BASE_URL = "https://api.hevyapp.com/v1"
 
@@ -86,7 +90,6 @@ class HevyClient:
                 return payload
             except HTTPError as exc:
                 status = exc.code
-                retry_after = exc.headers.get("Retry-After", "") if exc.headers else ""
                 detail = ""
                 if status in (400, 404) and method != "GET":
                     try:
@@ -94,10 +97,14 @@ class HevyClient:
                     except (ValueError, AttributeError, OSError):
                         detail = ""
                 exc.close()
-                # PUT es idempotente: repetirlo ante 429/5xx no duplica cambios.
-                if status in (429, 500, 502, 503, 504) and attempt < 2:
-                    delay = min(int(retry_after), 30) if retry_after.isdigit() else 2 ** attempt
-                    self.sleep(delay)
+                # Hevy cuenta 1.000 solicitudes por IP en ventanas fijas de 5 minutos y responde 429 sin
+                # Retry-After: reintentar dentro de la ventana falla y suma al conteo, así que se corta acá.
+                if status == 429:
+                    raise RateLimited("Hevy alcanzó su límite de solicitudes. Esperá unos 5 minutos y volvé a "
+                                      "intentar.") from None
+                # PUT es idempotente: repetirlo ante 5xx no duplica cambios.
+                if status in (500, 502, 503, 504) and attempt < 2:
+                    self.sleep(2 ** attempt)
                     continue
                 if status in (401, 403):
                     raise HevyError("Hevy rechazó el acceso. Revisá la API key y tu suscripción Pro.") from None

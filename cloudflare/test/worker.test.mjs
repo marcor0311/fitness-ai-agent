@@ -159,6 +159,17 @@ test("pagination handles same-time arrivals and rejects invalid cursors", async 
   assert.equal((await f.read("invalid")).status, 400);
 });
 
+test("a Hevy rate limit waits a full five-minute window before retrying", async () => {
+  const f = fixture();
+  f.sql.prepare("INSERT INTO webhook_events(workout_id, received_at) VALUES(?,1)").run(ID);
+  const before = Math.floor(Date.now() / 1000);
+  await processWorkout(f.env, ID, async () => new Response(null, { status: 429 }));
+  const event = f.sql.prepare("SELECT status, last_error, next_attempt_at FROM webhook_events").get();
+  assert.equal(event.status, "pending");
+  assert.equal(event.last_error, "hevy_http_429");
+  assert.ok(event.next_attempt_at >= before + 300);
+});
+
 test("an unexpected Hevy workout is not stored", async () => {
   const f = fixture();
   f.sql.prepare("INSERT INTO webhook_events(workout_id, received_at) VALUES(?,1)").run(ID);

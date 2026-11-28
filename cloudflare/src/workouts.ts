@@ -49,7 +49,10 @@ export async function processWorkout(env: Env, workoutId: string, hevyFetch = fe
       `).bind(workoutId, token),
     ]);
   } catch {
-    const delay = Math.min(3600, 30 * 2 ** Math.min(claimed.attempts - 1, 7));
+    // Hevy counts requests in fixed 5-minute windows and answers 429 without Retry-After:
+    // retrying inside the window only adds to the count, so wait at least one full window.
+    const backoff = Math.min(3600, 30 * 2 ** Math.min(claimed.attempts - 1, 7));
+    const delay = failure === "hevy_http_429" ? Math.max(300, backoff) : backoff;
     await env.DB.prepare(`UPDATE webhook_events SET status = 'pending', next_attempt_at = ?,
       lease_until = 0, lease_token = NULL, last_error = ?
       WHERE workout_id = ? AND lease_token = ?
