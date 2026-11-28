@@ -6,21 +6,13 @@ modelo, entorno y presupuesto; las cifras ya son verificables y sirven de entrad
 
 from collections import Counter
 from datetime import timedelta
-import hashlib
 import json
 
+from .workout import fingerprint, key
 from .review import cell, number, omitted_ids, out_of_range, performed, timestamp, working_sets
 
 
 ANALYSIS_VERSION = "1"
-
-
-def fingerprint(workout):
-    return hashlib.sha256(json.dumps(workout, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-
-
-def key(workout):
-    return workout["id"].lower()
 
 
 def set_summary(s):

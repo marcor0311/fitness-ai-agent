@@ -2,7 +2,7 @@
 
 import json
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from .hevy import HevyError
@@ -58,6 +58,41 @@ class CloudClient:
         return payload
 
 
+
+def upload_chart(auth, workout_id, html, base_url=DEFAULT_URL, opener=None):
+    """Sube la gráfica interactiva de un entrenamiento al Worker y devuelve su enlace privado.
+
+    Volver a subir el mismo entrenamiento reemplaza la página y conserva el enlace.
+    """
+    auth = (auth or "").strip()
+    if not auth.startswith("Bearer ") or len(auth) < 32:
+        raise HevyError("Falta CHART_UPLOAD_AUTH completo (incluido 'Bearer ').")
+    if not base_url.startswith("https://"):
+        raise HevyError("La URL del Worker debe usar HTTPS.")
+    base = base_url.rstrip("/")
+    req = Request(f"{base}/api/charts/{quote(workout_id.lower(), safe='')}", data=html.encode("utf-8"),
+                  method="PUT", headers={
+                      "Authorization": auth, "Content-Type": "text/html; charset=utf-8",
+                      "Accept": "application/json", "User-Agent": "fitness-agent-cli/1",
+                  })
+    try:
+        with (opener or build_opener(NoCloudRedirects())).open(req, timeout=30) as response:
+            payload = json.load(response)
+    except HTTPError as exc:
+        status = exc.code
+        exc.close()
+        if status == 401:
+            raise HevyError("Cloudflare rechazó la subida. Revisá CHART_UPLOAD_AUTH.") from None
+        raise HevyError(f"Error HTTP {status} al subir la gráfica a Cloudflare.") from None
+    except (URLError, TimeoutError, OSError):
+        raise HevyError("No se pudo conectar con Cloudflare para subir la gráfica.") from None
+    except (ValueError, UnicodeError):
+        raise HevyError("Cloudflare devolvió una respuesta JSON inválida.") from None
+    link = payload.get("url") if isinstance(payload, dict) else None
+    if not isinstance(link, str) or not link.startswith(f"{base}/hr/"):
+        raise HevyError("Cloudflare devolvió un enlace inesperado para la gráfica.")
+    return link
+
 def read_json(path, default):
     try:
         raw = path.read_text(encoding="utf-8")
@@ -95,3 +130,35 @@ def pull(client, store_path, cursor_path, write, max_pages=1000):
         if not page["has_more"]:
             return {"added": added, "updated": updated, "total": len(store["workouts"]), "cursor": cursor}
     raise HevyError("Se alcanzó el límite de páginas; volvé a ejecutar para continuar desde el cursor guardado.")
+
+
+def publish_report(auth, workout_id, report, chart=None, base_url=DEFAULT_URL, opener=None):
+    """Store a report and receive its one-button notification from the same Worker."""
+    from urllib.parse import urlsplit
+
+    auth = (auth or "").strip()
+    if not auth.startswith("Bearer ") or len(auth) < 32:
+        raise HevyError("Falta CHART_UPLOAD_AUTH completo (incluido 'Bearer ').")
+    client = CloudClient(auth, base_url, opener)
+    req = Request(f"{client.base_url}/api/reports/{quote(workout_id.lower(), safe='')}",
+                  data=json.dumps({"report": report, "chart": chart}, allow_nan=False).encode("utf-8"),
+                  method="PUT", headers={"Authorization": client.auth, "Content-Type": "application/json",
+                                         "Accept": "application/json", "User-Agent": "fitness-agent-cli/1"})
+    try:
+        with client.opener.open(req, timeout=30) as response:
+            result = json.load(response)
+    except HTTPError as error:
+        error.close()
+        raise HevyError(f"Cloudflare rejected the report upload (HTTP {error.code}).") from None
+    except (URLError, TimeoutError, OSError, ValueError):
+        raise HevyError("Cloudflare did not return a valid report notification.") from None
+    origin = urlsplit(client.base_url)
+    link = result.get("url") if isinstance(result, dict) else None
+    if not isinstance(link, str):
+        raise HevyError("Cloudflare did not return an authorized report link.")
+    url = urlsplit(link)
+    if (url.scheme != "https" or url.netloc != origin.netloc or url.path != "/report" or url.query
+            or not url.fragment.startswith(workout_id.lower() + ".")
+            or any(not isinstance(result.get(field), str) for field in ("html", "text"))):
+        raise HevyError("Cloudflare returned an unexpected report notification.")
+    return result

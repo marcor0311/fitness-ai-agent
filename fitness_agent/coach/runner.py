@@ -1,0 +1,258 @@
+"""Download completed workouts and deliver one Lift Intelligence report per workout."""
+
+from datetime import datetime, timezone
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+
+from .. import cloud
+from ..workout import key
+from ..hevy import HevyClient, HevyError
+from ..review import load_preferences, timestamp
+from . import gmail, graph, metrics, presentation, web_report
+from .chatgpt import ChatGPTSession
+from .gmail import GmailAmbiguous, GmailUnavailable
+from .private import CoachError, save_settings, settings
+
+
+MAX_FAILURES = 5
+NONRETRYABLE = {"sent", "sending", "uncertain"}
+
+
+def now():
+    return datetime.now(timezone.utc)
+
+
+class Runner:
+    def __init__(self, root, write, load_key, load_read_auth, log=print, *, load_report_auth):
+        self.root, self.write, self.log = root, write, log
+        self.data = root / "data"
+        self.folder = self.data / "coach"
+        self.load_key, self.load_read_auth = load_key, load_read_auth
+        self.load_report_auth = load_report_auth
+
+    def ledger_path(self, workout_id):
+        if not re.fullmatch(r"[A-Za-z0-9-]+", workout_id):
+            raise CoachError("Invalid workout ID.")
+        return self.folder / f"{workout_id.lower()}.json"
+
+    def ledger(self, workout_id):
+        return cloud.read_json(self.ledger_path(workout_id), {})
+
+    def save(self, workout_id, entry):
+        self.write(self.ledger_path(workout_id), json.dumps(entry, ensure_ascii=False, indent=2) + "\n")
+
+    def since(self):
+        value = settings().get("since")
+        if not value:
+            value = now().replace(hour=0, minute=0, second=0, microsecond=0).isoformat()
+            save_settings(since=value)
+            self.log(f"Primera ejecución: se informarán entrenamientos desde {value[:10]}.")
+        return timestamp(value)
+
+    def pending(self, received):
+        start = self.since()
+        result = []
+        for workout in received:
+            if not workout.get("end_time") or not workout.get("start_time") or timestamp(workout["start_time"]) < start:
+                continue
+            entry = self.ledger(workout["id"])
+            if entry.get("status") in NONRETRYABLE:
+                continue
+            if entry.get("status") == "failed" and entry.get("failures", 0) >= MAX_FAILURES:
+                continue
+            result.append(workout)
+        return result
+
+    def enrichment(self, workout_id, received):
+        try:
+            stored = cloud.read_json(self.data / "heart-rate" / f"{workout_id.lower()}.json", None)
+        except HevyError as error:
+            self.log(f"  Biometría omitida: {error}")
+            stored = None
+        incoming = received.get("enrichment")
+        if stored is None and isinstance(incoming, dict) and str(incoming.get("id", "")).lower() == workout_id.lower():
+            self.write(self.data / "heart-rate" / f"{workout_id.lower()}.json",
+                       json.dumps(incoming, ensure_ascii=False) + "\n")
+            return incoming
+        return stored
+
+    def saved_order(self, workout_id):
+        """Saved Hevy Web capture of an earlier workout: the only source of its real exercise order."""
+        try:
+            return cloud.read_json(self.data / "heart-rate" / f"{workout_id.lower()}.json", None)
+        except HevyError:
+            return None
+
+    def contexts(self, client, targets):
+        preferences = load_preferences(self.data / "preferences.json") or {}
+        complete = True
+        try:
+            history = client.workouts()
+        except HevyError as error:
+            self.log(f"Historial de Hevy omitido: {error}")
+            history, complete = [], False
+        by_id = {key(w): w for w in history if w.get("id")}
+        templates = {}
+        if history:
+            try:
+                templates = {item["id"]: item for item in client.exercise_templates() if item.get("id")}
+            except HevyError as error:
+                self.log(f"Catálogo histórico de Hevy omitido: {error}")
+        for received in targets:
+            workout = by_id.get(key(received), received)
+            for exercise in workout.get("exercises", []):
+                template = exercise.get("exercise_template_id")
+                if not template or template in templates:
+                    continue
+                try:
+                    templates[template] = client.exercise(template)
+                except HevyError:
+                    templates[template] = {}
+            snapshot = self.enrichment(workout["id"], received)
+            yield workout, {"history": history, "templates": templates, "snapshot": snapshot,
+                            "order_snapshot": self.saved_order,
+                            "history_complete": complete and key(workout) in by_id,
+                            "timezone": preferences.get("timezone") or "America/Costa_Rica"}
+
+    def run(self, workout_id=None, dry_run=False, preview_dir=None, *, deterministic=False):
+        self.folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with open(self.folder / ".run.lock", "a") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                self.log("Otra ejecución del agente está en curso; se omite esta.")
+                return {"skipped": True}
+            return self._run(workout_id, dry_run, preview_dir, deterministic)
+
+    def _run(self, workout_id, dry_run, preview_dir, deterministic):
+        summary = {"sent": [], "analyzed": [], "deferred": [], "failed": []}
+        config = settings()
+        recipient = config.get("email")
+
+        def send_pending(wid, entry):
+            if not recipient:
+                raise CoachError("Falta tu correo: python -m fitness_agent coach gmail-auth")
+            self._deliver(wid, entry, recipient, summary)
+
+        if workout_id:
+            existing = self.ledger(workout_id)
+            if not dry_run and existing.get("status") in NONRETRYABLE:
+                self.log("El entrenamiento ya tiene un envío registrado.")
+                return summary
+            if not dry_run and self.ready(existing):
+                send_pending(workout_id, existing)
+                return summary
+            hevy = HevyClient(self.load_key())
+            targets = [hevy.workout(workout_id)]
+        else:
+            cloud_client = cloud.CloudClient(self.load_read_auth(), os.environ.get("CLOUD_API_URL", cloud.DEFAULT_URL))
+            result = cloud.pull(cloud_client, self.data / "cloud-workouts.json", self.data / "cloud-cursor.json", self.write)
+            self.log(f"Webhook: {result['added']} nuevos, {result['total']} recibidos en total.")
+            received = cloud.read_json(self.data / "cloud-workouts.json", {"workouts": {}})["workouts"].values()
+            targets = self.pending(list(received))
+
+        fresh = []
+        for workout in targets:
+            entry = self.ledger(workout["id"])
+            if self.ready(entry) and not dry_run:
+                send_pending(workout["id"], entry)
+            else:
+                fresh.append(workout)
+        if not fresh:
+            return summary
+        if not dry_run and not recipient:
+            raise CoachError("Falta tu correo: python -m fitness_agent coach gmail-auth")
+        hevy = hevy if workout_id else HevyClient(self.load_key())
+        model = config.get("model") or os.environ.get("COACH_MODEL")
+        analyze = None if deterministic else graph.chatgpt_analyzer(
+            ChatGPTSession(), model, config.get("reasoning", "high"))
+
+        for workout, source in self.contexts(hevy, fresh):
+            wid = workout["id"]
+            entry = self.ledger(wid)
+            try:
+                context = metrics.build(workout, **source)
+                self.log(f"Analizando {workout.get('title')} ({wid[:8]})…")
+
+                state = graph.run(context, analyze)
+                chart = (web_report.original_chart(source["snapshot"], context["workout"])
+                         if context["cardiovascular"] else None)
+                if dry_run and preview_dir:
+                    html = presentation.render_preview(self.root, self.data, context, state["report"], chart)
+                    self.write(Path(preview_dir) / f"{wid.lower()}.html", html)
+                elif not dry_run:
+                    entry.update(status="analyzed", analyzed_at=now().isoformat(), report=state["report"],
+                                 analysis_version=context["analysis_version"],
+                                 fingerprint=context["workout"]["fingerprint"], context=context,
+                                 meta=state["meta"], original_chart=chart)
+                    self.save(wid, entry)
+                if state["meta"].get("fallback"):
+                    self.log("  Informe determinista generado sin comentario del modelo.")
+            except (CoachError, HevyError) as error:
+                if not dry_run:
+                    entry.update(status="failed", failures=entry.get("failures", 0) + 1, last_error=str(error),
+                                 failed_at=now().isoformat())
+                    self.save(wid, entry)
+                self.log(f"  Falló: {error}")
+                summary["failed"].append(wid)
+                continue
+            summary["analyzed"].append(wid)
+            if not dry_run:
+                send_pending(wid, entry)
+        return summary
+
+    @staticmethod
+    def ready(entry):
+        return entry.get("status") == "analyzed" and entry.get("analysis_version") == metrics.VERSION
+
+    def _deliver(self, wid, entry, recipient, summary):
+        if self.ledger(wid).get("status") in NONRETRYABLE:
+            return
+        sender = settings().get("sender") or recipient
+        try:
+            dto, chart = presentation.report_payload(self.data, entry["context"], entry.get("report"),
+                                                     entry.get("original_chart"))
+            notification = cloud.publish_report(self.load_report_auth(), wid, dto, chart,
+                                                os.environ.get("CLOUD_API_URL", cloud.DEFAULT_URL))
+        except (CoachError, HevyError, OSError, ValueError, KeyError) as error:
+            entry.update(status="analyzed", last_error=str(error))
+            self.save(wid, entry)
+            self.log(f"  Reporte pendiente de publicación: {error}")
+            summary["deferred"].append(wid)
+            return
+        for old_field in ("html", "text", "images", "subject"):
+            entry.pop(old_field, None)
+        title = " ".join(dto["title"].split())
+        message = gmail.build_message(sender, recipient, f"Lift Intelligence | {title}",
+                                      notification["text"], notification["html"], wid,
+                                      sender_name="Lift Intelligence")
+        # Persist before any send. A crash after submission leaves a non-retryable state.
+        entry.update(status="sending", send_attempt_at=now().isoformat())
+        self.save(wid, entry)
+        try:
+            message_id = gmail.send(message)
+        except GmailUnavailable as error:
+            entry.update(status="analyzed", last_error=str(error))
+            self.save(wid, entry)
+            self.log(f"  Correo pospuesto: {error}")
+            summary["deferred"].append(wid)
+            return
+        except GmailAmbiguous as error:
+            entry.update(status="uncertain", last_error=str(error))
+            self.save(wid, entry)
+            self.log(f"  Correo sin confirmar: {error}")
+            summary["failed"].append(wid)
+            return
+        except CoachError as error:
+            entry.update(status="analyzed", last_error=str(error))
+            self.save(wid, entry)
+            self.log(f"  Correo no enviado: {error}")
+            summary["failed"].append(wid)
+            return
+        entry.update(status="sent", sent_at=now().isoformat(), gmail_message_id=message_id)
+        self.save(wid, entry)
+        self.log(f"  Correo enviado a {recipient}.")
+        summary["sent"].append(wid)

@@ -6,14 +6,27 @@ Base usada por el repo `https://api.hevyapp.com/v1`. El cliente Python y el Work
 
 | Método y recurso | Consumidor | Uso |
 | --- | --- | --- |
-| `GET /v1/workouts` | Python | Historial paginado para revisión y reportes locales. Usa 10 elementos por página. |
+| `GET /v1/workouts` | Python | Historial paginado para revisión, comparaciones del coach y reportes locales. Usa 10 elementos por página. |
 | `GET /v1/workouts/{workoutId}` | Worker y Python | Recuperar un entrenamiento por ID. El Worker consulta únicamente el ID recibido en el webhook. |
 | `GET /v1/routines` | Python | Seleccionar las rutinas activas B, D y E y resolver exportaciones. Usa 10 elementos por página. |
 | `GET /v1/routines/{routineId}` | Python | Leer la versión completa, comparar una edición y verificar lo guardado. |
 | `PUT /v1/routines/{routineId}` | Python | Aplicar una edición explícita con `routine apply --confirm`. Comprueba versión, guarda un respaldo y vuelve a leer el resultado. |
-| `GET /v1/exercise_templates` | Python | Catálogo de ejercicios, equipos y músculos para el gimnasio. Usa 100 elementos por página. |
+| `GET /v1/exercise_templates` | Python | Catálogo de ejercicios, equipos y músculos para el coach y el gimnasio. Usa 100 elementos por página. |
 | `GET /v1/exercise_templates/{exerciseTemplateId}` | Python | Completar metadatos de ejercicios concretos. |
 
-Implementación en [cliente Python](../../fitness_agent/hevy.py) y [consumidor del webhook](../../cloudflare/src/workouts.ts). El [Worker](worker.md) recibe el webhook personal de Hevy. El payload observado contiene `workoutId` y el encabezado `Authorization` configurado al suscribirse. El webhook para aplicaciones OAuth que documenta Hevy tiene otro contrato. [Hevy Developers](https://developers.hevy.com/)
+Implementación en [cliente Python](../../fitness_agent/hevy.py) y [consumidor del webhook](../../cloudflare/src/workouts.ts). El agente usa el webhook personal de Hevy como entrada a [su propio Worker](worker.md). El payload observado contiene `workoutId` y el encabezado `Authorization` configurado al suscribirse. El webhook para aplicaciones OAuth que documenta Hevy tiene otro contrato. [Hevy Developers](https://developers.hevy.com/)
 
 La API pública aporta los datos del registro de entrenamiento, incluidos kilos, repeticiones, notas, series y fechas. El índice de un ejercicio representa su posición en el registro de Hevy. La posición de ejecución del reporte se verifica con marcas de fin de series. La API pública de desarrolladores no expone la biometría del wearable. [Alcance de la API pública](https://help.hevyapp.com/hc/en-us/articles/44834585028375-How-to-Access-and-Use-the-Hevy-API)
+
+## API interna de Hevy Web
+
+Es el contrato observado por el cliente [hevy_web.py](../../fitness_agent/hevy_web.py). Hevy no lo publica como API para desarrolladores y puede cambiar. Las lecturas solo acceden a datos que Hevy Web expone sin iniciar sesión. El adaptador envía el identificador de su cliente Web y la hora Unix en encabezados, sin usar la clave personal de la API pública ni cookies.
+
+| Método y recurso en `https://api.hevyapp.com` | Datos que lee el código | Uso |
+| --- | --- | --- |
+| `GET /public_user_profile/{username}` | `last_workout`, ID, hora de inicio y fin, ejercicios, `sets[].completed_at` y `biometrics` cuando están presentes | `heart-rate <id>` verifica que el último entrenamiento tenga ese ID y guarda su captura. |
+| `GET /workout/{workoutId}` | Detalle de un entrenamiento público, incluidos `sets[].completed_at` cuando están disponibles | El adaptador expone esta lectura puntual. El coach lee sus comparaciones desde capturas locales ya guardadas. |
+
+El perfil solo aporta biometría del último entrenamiento visible. El detalle público por ID no aporta las muestras de pulso. La captura privada `data/heart-rate/<id>.json` conserva ID, fechas, datos biométricos disponibles y marcas de fin agrupadas por ejercicio. El coach exige que ID e intervalo coincidan antes de usar una captura para el entrenamiento actual. Sin marcas suficientes, presenta la posición como no disponible. Sin captura de pulso, el resto del análisis sigue funcionando.
+
+Ambas lecturas se hacen en el cliente Python, con tiempo máximo de 30 segundos, sin redirecciones y con un solo intento. Un 401, 403, 404 o 429 se devuelve a quien inició la captura. La apertura de un reporte publicado consulta D1 y sus recursos estáticos. El navegador no consulta estas rutas internas para reconstruir el reporte.

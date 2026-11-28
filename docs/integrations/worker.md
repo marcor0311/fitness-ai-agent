@@ -17,9 +17,9 @@ El Worker sirve una sola cuenta de Hevy. Los secretos de entrada, lectura y publ
 | `GET /report/{id}/chart` | Cookie del reporte | Gráfica original guardada. `?appearance=report` aplica el tema del informe. |
 | `GET /assets/{archivo}` | Público | CSS y JS compilados. El build del Worker no incorpora las capturas privadas ni la muestra local. |
 | `PUT /api/charts/{id}` | `CHART_UPLOAD_AUTH` | HTML de la gráfica independiente, hasta 512 KiB. Devuelve una URL `/hr/{token}`. La misma gráfica conserva el enlace al actualizarse. |
-| `GET /hr/{token}` | Token del enlace | HTML de la gráfica independiente. El enlace se conserva al actualizar la gráfica. |
+| `GET /hr/{token}` | Token del enlace | HTML de la gráfica independiente. Se conserva para `heart-rate --publish` y enlaces existentes. |
 
-El enlace al informe vence en 30 días. Cada lectura de reporte o gráfica embebida verifica firma, origen, vencimiento, ID y propietario en D1. Una firma inválida, vencida o fuera de alcance produce 404. El Worker puede usar la gráfica previa de `charts` si el informe incluye datos cardiovasculares y no se adjunta una gráfica. El navegador abre el reporte servido por el Worker.
+El enlace al informe vence en 30 días. Cada lectura de reporte o gráfica embebida verifica firma, origen, vencimiento, ID y propietario en D1. Una firma inválida, vencida o fuera de alcance produce 404. El Worker puede usar la gráfica previa de `charts` si el informe incluye datos cardiovasculares y no se adjunta una gráfica. El navegador abre el reporte servido por el Worker. Gmail se llama desde el coach local después de la publicación.
 
 El [tipo compartido](../../shared/report.ts) define el contenido V8 y el [validador](../../shared/report-validation.ts) comprueba la estructura y relaciones como totales de sets, IDs de ejercicios, posiciones y rangos de frecuencia. Los estados incompatibles o sin medición se representan explícitamente con estados de comparación, valores nulos o campos opcionales. No incluir credenciales, enlaces firmados ni capturas personales en las muestras del frontend.
 

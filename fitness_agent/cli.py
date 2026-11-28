@@ -3,7 +3,7 @@
 import argparse
 import sys
 
-from .commands import gym, training
+from .commands import coach, gym, pulse, training
 from .hevy import HevyError
 
 
@@ -42,6 +42,37 @@ def main(argv=None):
         "contar zonas; init: crear data/gyms.json; catalog: volver a descargar el catálogo de Hevy."))
     gym_parser.add_argument("--port", type=int, help="Puerto local de gym space (8765) o gym path (8766); 0 elige uno libre.")
     gym_parser.add_argument("--no-browser", action="store_true", help="No abrir el navegador con gym space o gym path.")
+    hr_parser = sub.add_parser("heart-rate", help=(
+        "Gráfica de frecuencia cardíaca del último entrenamiento, desde el perfil público de Hevy Web (sin sesión)."))
+    hr_parser.add_argument("workout", help="ID del entrenamiento; debe ser el último del perfil.")
+    hr_parser.add_argument("--username", help="Usuario de Hevy (o variable HEVY_USERNAME).")
+    hr_parser.add_argument("--out", help="Ruta del HTML (por defecto data/heart-rate/<id>.html).")
+    hr_parser.add_argument("--no-browser", action="store_true", help="No abrir el navegador.")
+    hr_parser.add_argument("--publish", action="store_true", help="Subir la gráfica al Worker y mostrar su enlace privado.")
+    coach_parser = sub.add_parser("coach", help="Agente analista: informe por correo de cada entrenamiento nuevo.")
+    coach_parser.add_argument("action", choices=("run", "preview", "validate", "email-test", "login", "gmail-auth",
+                                                 "config", "status", "install", "uninstall"), help=(
+        "run: procesar lo pendiente; preview: abrir una vista local del reporte V8; login: Sign in with ChatGPT; "
+        "gmail-auth: autorizar el envío; config: modelo, razonamiento y fecha de inicio; status; install/uninstall: "
+        "ejecución automática con launchd."))
+    coach_parser.add_argument("--workout", help="run: analizar y enviar un entrenamiento concreto de Hevy.")
+    coach_parser.add_argument("--dry-run", action="store_true", help="run: analizar sin enviar ni registrar.")
+    coach_parser.add_argument("--model", help="login/config: modelo del catálogo de tu cuenta.")
+    coach_parser.add_argument("--reasoning", choices=("low", "medium", "high"), help="config: esfuerzo de razonamiento.")
+    coach_parser.add_argument("--since", help="config: fecha ISO desde la que se informan entrenamientos.")
+    coach_parser.add_argument("--email", help="gmail-auth/config: dirección que recibe los informes.")
+    coach_parser.add_argument("--sender", help="config: cuenta de Gmail que envía (la del token).")
+    coach_parser.add_argument("--gmail-token-file", help=(
+        "config: importar un token de Gmail (gmail.send) a .env; el archivo original se conserva."))
+    coach_parser.add_argument("--fixture", choices=("synthetic", "b-lower"), default="synthetic",
+                              help="preview/validate/email-test: fuente local de datos.")
+    coach_parser.add_argument("--report-link-file", help="email-test: archivo privado con un enlace autorizado del reporte.")
+    coach_parser.add_argument("--analysis-file", help="preview/validate/email-test: comentario V8 guardado en JSON.")
+    coach_parser.add_argument("--out", help="preview/email-test: ruta del archivo HTML o EML.")
+    coach_parser.add_argument("--deterministic", action="store_true", help="run: generar el informe sin llamar al modelo.")
+    coach_parser.add_argument("--confirm-send", action="store_true",
+                              help="email-test: enviar un único correo de prueba al destinatario configurado.")
+    coach_parser.add_argument("--no-browser", action="store_true", help="preview: no abrir el navegador.")
     args = parser.parse_args(argv)
     try:
         if args.command == "setup":
@@ -50,6 +81,10 @@ def main(argv=None):
             training.pull()
         elif args.command == "report":
             training.report(args.workout, args.force)
+        elif args.command == "heart-rate":
+            pulse.heart_rate_command(args.workout, args.username, args.out, not args.no_browser, args.publish)
+        elif args.command == "coach":
+            coach.coach_command(args)
         elif args.command == "gym":
             gym.gym_command(args.action, args.port, not args.no_browser)
         elif args.command == "routine" and args.action == "export":

@@ -1,4 +1,4 @@
-/** Outline icons from lift_intelligence_verdict_svgs (24×24, currentColor). */
+/** Outline icons from lift_intelligence_verdict_svgs (24×24, currentColor). Keep in sync with VERDICT_ICONS in schema.py. */
 export const VERDICT_ICONS: Record<string, string> = {
   "activity": "<path d=\"M2 12h5l3-8 4 16 3-8h5\"/>",
   "arrow-up-right": "<path d=\"M6 18 18 6M8 6h10v10\"/>",
