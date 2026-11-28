@@ -1,92 +1,83 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="594" viewBox="0 0 1160 594" role="img" aria-labelledby="title description">
-  <title id="title">Arquitectura del Fitness Report Agent</title>
-  <desc id="description">Hevy envía el workoutId al Cloudflare Worker por webhook. El Worker consulta el detalle en la API oficial de Hevy y lo guarda en D1. El Fitness Report Agent consume la sesión del Worker y publica el reporte. Gmail entrega el enlace firmado a Lift Intelligence.</desc>
-
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="430" viewBox="0 0 1180 430" role="img" aria-labelledby="title description">
+  <title id="title">Del entrenamiento al reporte</title>
+  <desc id="description">La persona entrena y usa Hevy como de costumbre. Hevy avisa al Cloudflare Worker, que recupera las métricas de la sesión y las guarda en D1. El Fitness Report Agent analiza la sesión y publica el reporte en el Worker. Gmail entrega el enlace privado a Lift Intelligence.</desc>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M1 1l7 4-7 4" fill="none" stroke="#3064a5" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="m1 1 7 4-7 4" fill="none" stroke="#4675ae" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
     <style>
       text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
-      .surface { fill: #fff; stroke: #bdcce0; stroke-width: 1.5; }
-      .node-title { fill: #152640; font-size: 24px; font-weight: 700; letter-spacing: -.4px; }
-      .node-detail { fill: #415674; font-size: 17px; }
-      .small-title { fill: #152640; font-size: 21px; font-weight: 700; letter-spacing: -.3px; }
-      .edge { fill: none; stroke: #3064a5; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
-      .edge-label { fill: #2b5281; font-size: 16px; font-weight: 600; }
-      .icon { fill: none; stroke: #2165b3; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .card { fill: #fff; stroke: #c0d0e3; stroke-width: 1.5; }
+      .label { fill: #28578b; font-size: 15px; font-weight: 700; letter-spacing: 1.3px; }
+      .title { fill: #162a43; font-size: 22px; font-weight: 700; }
+      .copy { fill: #435b75; font-size: 16px; }
+      .note { fill: #315985; font-size: 15px; font-weight: 600; }
+      .edge { fill: none; stroke: #4675ae; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
+      .service { stroke-dasharray: 4 5; }
+      .icon { fill: none; stroke: #2568b2; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     </style>
   </defs>
 
-  <rect x="1" y="1" width="1158" height="592" rx="22" fill="#f8fbff" stroke="#bdcce0" stroke-width="2"/>
+  <rect x="1" y="1" width="1178" height="428" rx="22" fill="#f7faff" stroke="#c0d0e3" stroke-width="2"/>
+  <text class="label" x="32" y="54">ENTRADA</text>
+  <text class="label" x="951" y="54">SALIDA</text>
 
   <g aria-hidden="true">
-    <path class="edge" d="M78 113v81"/>
-    <path class="edge" d="M391 198v-81"/>
-    <path class="edge" d="M424 252h273"/>
-    <path class="edge" d="M701 310H428"/>
-    <path class="edge" d="M216 360v111"/>
-    <path class="edge" d="M780 360v46q0 10-10 10H679q-10 0-10 10v45"/>
-    <path class="edge" d="M548 515H428"/>
+    <path class="edge" d="M216 170h30"/>
+    <path class="edge" d="M454 170h30"/>
+    <path class="edge" d="M734 170h30"/>
+    <path class="edge" d="M920 170h27"/>
+    <path class="edge service" d="M552 259v23q0 10-10 10H387q-10 0-10-10v-19"/>
+    <path class="edge service" d="M306 259v82q0 12 12 12h718q12 0 12-12v-78"/>
   </g>
+  <text class="note" x="464" y="319" text-anchor="middle">Publica el análisis</text>
+  <text class="note" x="725" y="383" text-anchor="middle">El Worker sirve el reporte privado</text>
 
-  <text class="edge-label" x="94" y="149">Webhook</text>
-  <text class="node-detail" x="94" y="173">workoutId</text>
-  <text class="edge-label" x="374" y="149" text-anchor="end">API oficial de Hevy</text>
-  <text class="node-detail" x="374" y="173" text-anchor="end">GET /v1/workouts/{id}</text>
-  <text class="edge-label" x="561" y="238" text-anchor="middle">Sesiones y enlace firmado</text>
-  <text class="edge-label" x="561" y="296" text-anchor="middle">Publica el reporte</text>
-  <text class="edge-label" x="230" y="420">Sirve React y datos privados</text>
-  <text class="edge-label" x="683" y="445">Envía el correo</text>
-  <text class="edge-label" x="488" y="501" text-anchor="middle">Abre el enlace</text>
-
-  <rect class="surface" x="53" y="33" width="371" height="80" rx="15"/>
-  <g class="icon" transform="translate(75 57)">
-    <rect x="5" width="18" height="30" rx="4"/>
-    <path d="M12 25h4"/>
+  <rect class="card" x="32" y="76" width="184" height="183" rx="16"/>
+  <g class="icon" transform="translate(53 97)">
+    <circle cx="12" cy="6" r="5"/>
+    <path d="M2 24v-1a10 10 0 0 1 20 0v1"/>
   </g>
-  <text class="node-title" x="119" y="68">Hevy</text>
-  <text class="node-detail" x="120" y="93">App de registro de entrenamientos</text>
+  <text class="title" x="52" y="155">Entrenamiento</text>
+  <text class="copy" x="52" y="187">Usás Hevy como</text>
+  <text class="copy" x="52" y="208">de costumbre.</text>
+  <text class="copy" x="52" y="235">Hevy avisa al Worker.</text>
 
-  <rect class="surface" x="53" y="198" width="371" height="162" rx="16"/>
-  <g class="icon" transform="translate(75 222)">
+  <rect class="card" x="250" y="76" width="204" height="183" rx="16"/>
+  <g class="icon" transform="translate(271 97)">
     <path d="M6 21a6 6 0 0 1 0-12 8 8 0 0 1 15-1 7 7 0 0 1 0 13z"/>
   </g>
-  <text class="node-title" x="119" y="242">Cloudflare Worker</text>
-  <text class="node-detail" x="120" y="267">Recibe avisos y autoriza el acceso.</text>
-  <path d="M75 286h327" stroke="#d5e0ee"/>
-  <g class="icon" transform="translate(77 301)">
-    <ellipse cx="12" cy="5" rx="10" ry="4"/>
-    <path d="M2 5v13c0 2 4 4 10 4s10-2 10-4V5M2 11c0 2 4 4 10 4s10-2 10-4"/>
-  </g>
-  <text class="small-title" x="120" y="320">D1</text>
-  <text class="node-detail" x="156" y="320">Eventos, sesiones y reportes</text>
+  <text class="title" x="270" y="155" style="font-size:20px">Cloudflare Worker</text>
+  <text class="copy" x="270" y="187">Recupera las métricas</text>
+  <text class="copy" x="270" y="208">desde Hevy y guarda</text>
+  <text class="copy" x="270" y="229">la sesión en D1.</text>
 
-  <rect x="701" y="198" width="406" height="162" rx="16" fill="#102d50"/>
-  <g fill="#7abbff" transform="translate(726 226)">
-    <rect y="17" width="7" height="10" rx="2"/>
-    <rect x="9" y="1" width="7" height="26" rx="2"/>
-    <rect x="18" y="10" width="7" height="17" rx="2"/>
+  <rect x="488" y="76" width="246" height="183" rx="16" fill="#102d50"/>
+  <g fill="#7abbff" transform="translate(510 97)">
+    <rect y="15" width="6" height="9" rx="2"/>
+    <rect x="8" y="1" width="6" height="23" rx="2"/>
+    <rect x="16" y="8" width="6" height="16" rx="2"/>
   </g>
-  <text x="768" y="247" fill="#fff" font-size="26" font-weight="700" letter-spacing="-.45">Fitness Report Agent</text>
-  <text x="726" y="286" fill="#e1eeff" font-size="18">Calcula las métricas del entrenamiento.</text>
-  <text x="726" y="324" fill="#a9d3ff" font-size="17" font-weight="600">Python + LangGraph</text>
+  <text class="title" x="509" y="155" style="fill:#fff;font-size:20px">Fitness Report Agent</text>
+  <text class="copy" x="509" y="187" style="fill:#e1eeff">Compara la sesión con</text>
+  <text class="copy" x="509" y="208" style="fill:#e1eeff">tu historial y destaca</text>
+  <text class="copy" x="509" y="229" style="fill:#e1eeff">avances y oportunidades.</text>
 
-  <rect class="surface" x="53" y="475" width="371" height="84" rx="15"/>
-  <rect x="73" y="497" width="34" height="34" rx="9" fill="#e5f1ff"/>
-  <g class="icon" transform="translate(79 503)">
-    <rect width="22" height="21" rx="3"/>
-    <path d="M0 5h22M4 16l4-4 4 2 6-5"/>
+  <rect class="card" x="768" y="76" width="152" height="183" rx="16"/>
+  <g class="icon" transform="translate(789 98)">
+    <rect y="1" width="25" height="20" rx="4"/>
+    <path d="m1 5 11.5 8L24 5"/>
   </g>
-  <text class="node-title" x="120" y="511">Lift Intelligence</text>
-  <text class="node-detail" x="120" y="537">Reporte interactivo en el navegador</text>
+  <text class="title" x="788" y="155">Gmail</text>
+  <text class="copy" x="788" y="187">Te envía el</text>
+  <text class="copy" x="788" y="208">enlace privado.</text>
 
-  <rect class="surface" x="548" y="475" width="252" height="84" rx="15"/>
-  <g class="icon" transform="translate(570 503)">
-    <rect y="1" width="27" height="21" rx="4"/>
-    <path d="m1 5 12.5 8L26 5"/>
+  <rect class="card" x="951" y="76" width="197" height="183" rx="16"/>
+  <g class="icon" transform="translate(973 98)">
+    <rect width="24" height="22" rx="3"/>
+    <path d="M0 5h24M4 17l5-5 4 3 6-6"/>
   </g>
-  <text class="small-title" x="611" y="511">Gmail</text>
-  <text class="node-detail" x="611" y="537">Correo · enlace firmado</text>
-
+  <text class="title" x="972" y="155" style="font-size:21px">Lift Intelligence</text>
+  <text class="copy" x="972" y="187">Abrís el reporte de</text>
+  <text class="copy" x="972" y="208">tu entrenamiento.</text>
 </svg>
