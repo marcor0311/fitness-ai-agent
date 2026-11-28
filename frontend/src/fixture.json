@@ -1,0 +1,334 @@
+{
+  "version": "8.0",
+  "title": "Synthetic Lower Session",
+  "dateLabel": "Tuesday, November 24, 2026",
+  "durationLabel": "45:12",
+  "exerciseCount": 3,
+  "workingSets": 6,
+  "repetitions": 79,
+  "volumeLbReps": 7317.142481916087,
+  "repRange": "9\u201318",
+  "performance": {
+    "changePct": 4.031297322059868,
+    "eligible": 2,
+    "matchedSets": 4,
+    "referenceLabel": "Compared only with the previous session",
+    "improved": 1,
+    "maintained": 0,
+    "lower": 1,
+    "referenceNote": "Only one session is used as the baseline. Sets must match at the same logged load. Available history is incomplete."
+  },
+  "executive": {
+    "headline": "Recorded workout performance",
+    "text": "2 of 3 exercises supported an overall performance comparison.",
+    "highlightId": "exercise-1",
+    "highlightText": "25 reps vs 21 last session across 2 matched sets at the same loads."
+  },
+  "muscles": [
+    {
+      "name": "quadriceps",
+      "sets": 3
+    },
+    {
+      "name": "hamstrings",
+      "sets": 2
+    },
+    {
+      "name": "calves",
+      "sets": 1
+    }
+  ],
+  "muscleRadar": {
+    "axes": [
+      "back",
+      "chest",
+      "core",
+      "shoulders",
+      "arms",
+      "legs"
+    ],
+    "periods": [
+      {
+        "id": "30d",
+        "current": {
+          "workouts": 2,
+          "durationSeconds": 5412,
+          "volumeLbReps": 10899.7,
+          "sets": 10,
+          "muscles": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            10
+          ]
+        },
+        "previous": {
+          "workouts": 0,
+          "durationSeconds": 0,
+          "volumeLbReps": 0,
+          "sets": 0,
+          "muscles": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "insight": "Legs led the last 30 days with 10 working sets across 2 workouts. No earlier comparable period is recorded."
+      },
+      {
+        "id": "3m",
+        "current": {
+          "workouts": 2,
+          "durationSeconds": 5412,
+          "volumeLbReps": 10899.7,
+          "sets": 10,
+          "muscles": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            10
+          ]
+        },
+        "previous": {
+          "workouts": 0,
+          "durationSeconds": 0,
+          "volumeLbReps": 0,
+          "sets": 0,
+          "muscles": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "insight": "Legs led the last 3 months with 10 working sets across 2 workouts. No earlier comparable period is recorded."
+      },
+      {
+        "id": "1y",
+        "current": {
+          "workouts": 2,
+          "durationSeconds": 5412,
+          "volumeLbReps": 10899.7,
+          "sets": 10,
+          "muscles": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            10
+          ]
+        },
+        "previous": {
+          "workouts": 0,
+          "durationSeconds": 0,
+          "volumeLbReps": 0,
+          "sets": 0,
+          "muscles": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "insight": "Legs led the last year with 10 working sets across 2 workouts. No earlier comparable period is recorded."
+      },
+      {
+        "id": "all",
+        "current": {
+          "workouts": 2,
+          "durationSeconds": 5412,
+          "volumeLbReps": 10899.7,
+          "sets": 10,
+          "muscles": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            10
+          ]
+        },
+        "previous": null,
+        "insight": "Legs led all recorded history with 10 working sets across 2 workouts."
+      }
+    ],
+    "historyComplete": false
+  },
+  "cardio": {
+    "average": 120,
+    "min": 110,
+    "max": 128,
+    "calories": 200,
+    "samples": 180,
+    "originalChartAvailable": false,
+    "windows": [
+      {
+        "id": "exercise-1",
+        "name": "Front Squat",
+        "muscle": "quadriceps",
+        "samples": 70,
+        "min": 110,
+        "mean": 119,
+        "max": 128
+      },
+      {
+        "id": "exercise-2",
+        "name": "Lying Leg Curl",
+        "muscle": "hamstrings",
+        "samples": 56,
+        "min": 110,
+        "mean": 119,
+        "max": 128
+      },
+      {
+        "id": "exercise-3",
+        "name": "Calf Raise",
+        "muscle": "calves",
+        "samples": 54,
+        "min": 110,
+        "mean": 119,
+        "max": 128
+      }
+    ]
+  },
+  "exercises": [
+    {
+      "id": "exercise-1",
+      "name": "Front Squat",
+      "variant": "Barbell",
+      "muscle": "quadriceps",
+      "currentPosition": 1,
+      "totalExercises": 3,
+      "previousPosition": null,
+      "sets": [
+        {
+          "ordinal": 1,
+          "loadLabel": "99 lb",
+          "currentReps": 13,
+          "previousReps": 11,
+          "comparison": "matched"
+        },
+        {
+          "ordinal": 2,
+          "loadLabel": "99 lb",
+          "currentReps": 12,
+          "previousReps": 10,
+          "comparison": "matched"
+        },
+        {
+          "ordinal": 3,
+          "loadLabel": "88 lb",
+          "currentReps": 16,
+          "previousReps": null,
+          "comparison": "unmatched"
+        }
+      ],
+      "workingSets": 3,
+      "reps": 41,
+      "volumeLbReps": 3891.158927563089,
+      "changePct": 19.047619047619047
+    },
+    {
+      "id": "exercise-2",
+      "name": "Lying Leg Curl",
+      "variant": "Machine",
+      "muscle": "hamstrings",
+      "currentPosition": 2,
+      "totalExercises": 3,
+      "previousPosition": null,
+      "sets": [
+        {
+          "ordinal": 1,
+          "loadLabel": "71 lb",
+          "currentReps": 9,
+          "previousReps": 10,
+          "comparison": "matched"
+        },
+        {
+          "ordinal": 2,
+          "loadLabel": "66 lb",
+          "currentReps": 11,
+          "previousReps": 12,
+          "comparison": "matched"
+        }
+      ],
+      "workingSets": 2,
+      "reps": 20,
+      "volumeLbReps": 1362.4567803025434,
+      "changePct": -9.090909090909093
+    },
+    {
+      "id": "exercise-3",
+      "name": "Calf Raise",
+      "variant": "Machine",
+      "muscle": "calves",
+      "currentPosition": 3,
+      "totalExercises": 3,
+      "previousPosition": null,
+      "sets": [
+        {
+          "ordinal": 1,
+          "loadLabel": "115 lb",
+          "currentReps": 18,
+          "previousReps": null,
+          "comparison": "unmatched"
+        }
+      ],
+      "workingSets": 1,
+      "reps": 18,
+      "volumeLbReps": 2063.526774050454,
+      "changePct": null
+    }
+  ],
+  "progression": {
+    "repsPrevious": 43,
+    "repsCurrent": 45,
+    "repsPct": 4.651162790697683,
+    "volumePrevious": 3582.5117605042606,
+    "volumeCurrentMatched": 3842.657229882416,
+    "volumeCurrentUnmatched": 3474.485252033671,
+    "volumePct": 7.261538461538453
+  },
+  "workoutTrends": [
+    {
+      "date": "2026-11-24",
+      "durationSeconds": 2712.0,
+      "volumeLbReps": 7317.142481916087,
+      "reps": 79
+    }
+  ],
+  "trendAnalysis": {
+    "volume": {
+      "last3Months": "Volume was 7,317 lbs. This range holds no earlier session of this routine.",
+      "last6Months": "Volume was 7,317 lbs. This range holds no earlier session of this routine.",
+      "year": "Volume was 7,317 lbs. This range holds no earlier session of this routine.",
+      "allTime": "Volume was 7,317 lbs. This range holds no earlier session of this routine."
+    },
+    "reps": {
+      "last3Months": "Reps were 79 reps. This range holds no earlier session of this routine.",
+      "last6Months": "Reps were 79 reps. This range holds no earlier session of this routine.",
+      "year": "Reps were 79 reps. This range holds no earlier session of this routine.",
+      "allTime": "Reps were 79 reps. This range holds no earlier session of this routine."
+    },
+    "duration": {
+      "last3Months": "Duration was 45 min. This range holds no earlier session of this routine.",
+      "last6Months": "Duration was 45 min. This range holds no earlier session of this routine.",
+      "year": "Duration was 45 min. This range holds no earlier session of this routine.",
+      "allTime": "Duration was 45 min. This range holds no earlier session of this routine."
+    }
+  },
+  "opportunities": [],
+  "references": []
+}

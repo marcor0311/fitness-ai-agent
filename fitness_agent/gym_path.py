@@ -1,4 +1,4 @@
-"""Recorrido 3D de cada rutina: sirve gym_path.html con el grafo de cercanía y el orden actual y propuesto.
+"""Recorrido 3D de cada rutina: sirve la app React con el grafo de cercanía y el orden actual y propuesto.
 
 Es otra interfaz, separada de gym space: solo lee data/gyms.json y no guarda nada. Cada consulta vuelve a leer el
 inventario, así que al guardar cambios en gym space basta con recargar esta página. Mismas reglas de acceso que
@@ -8,16 +8,15 @@ gym space: solo 127.0.0.1, Host local y un token por arranque.
 import json
 import math
 from http.server import ThreadingHTTPServer
-from pathlib import Path
 import secrets
 from urllib.parse import urlsplit
 
 from . import gym, layout, machines
-from .gym_space import local_handler
+from .gym_space import GYM_DIST, local_handler
 from .hevy import HevyError
 
 
-PAGE = Path(__file__).with_name("gym_path.html")
+PAGE = GYM_DIST / "path" / "index.html"
 
 
 def _floor_point(station):

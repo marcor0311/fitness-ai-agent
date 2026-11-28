@@ -1,5 +1,6 @@
 import http.client
 import json
+import re
 from pathlib import Path
 import tempfile
 import threading
@@ -136,13 +137,15 @@ class PathServerTests(unittest.TestCase):
         connection.close()
         return response.status, payload
 
-    def test_page_and_models_are_public_but_data_needs_token(self):
+    def test_page_and_assets_are_public_but_data_needs_token(self):
         self.assertIn(f"/#token={self.viewer.token}", self.url)
         status, page = self.request("GET", "/", token=False)
         self.assertEqual(status, 200)
         self.assertIn(b"Recorrido del gimnasio", page)
-        self.assertIn(b"./machine_models.js", page)
-        self.assertEqual(self.request("GET", "/machine_models.js", token=False)[0], 200)
+        script = re.search(rb'src="(/assets/[^"]+\.js)"', page)
+        self.assertIsNotNone(script)
+        self.assertEqual(self.request("GET", script[1].decode(), token=False)[0], 200)
+        self.assertEqual(self.request("GET", "/assets/missing.js", token=False)[0], 404)
         self.assertEqual(self.request("GET", "/api/path", token=False)[0], 403)
         self.assertEqual(self.request("GET", "/api/path", host="evil.example")[0], 403)
         status, payload = self.request("GET", "/api/path")

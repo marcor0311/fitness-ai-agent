@@ -5,11 +5,9 @@
 - [Operación](operations/runbook.md): comandos y qué revisar cuando falta un entrenamiento.
 - [Pendientes](backlog.md): siguientes pasos con un resultado comprobable.
 - [Borrador de posibles agentes](draft.md): candidatos, alcance propuesto y decisiones abiertas antes de implementar.
-- [Documentación oficial de la API de Hevy](https://api.hevyapp.com/docs/): referencia para la integración con Hevy.
-
-## Estado · 17 de noviembre de 2026
-
-La descarga local funciona y el informe aplica las preferencias. El receptor está en Cloudflare Free y suscrito en Hevy; se verificó el recorrido completo con un entrenamiento nuevo de prueba. `pull` descarga lo recibido y `report` genera el reporte calculado de cada entrenamiento, sin IA todavía. Los cambios de rutina se aplican con `routine apply`, con respaldo y verificación. `gym space` permite dibujar el plano del gimnasio (contorno, secciones con muros y puertas) y ubicar en 3D las máquinas del catálogo de Hevy; `gym graph` calcula la cercanía caminando y el orden por rutina, y `gym path` muestra ese recorrido en 3D en una página aparte. Falta relevar el gimnasio real.
+- [Integración con Hevy](integrations/hevy.md) documenta los endpoints de la API pública que usa el proyecto.
+- [API del Worker y del gimnasio](integrations/worker.md) describe las rutas, el acceso y los formatos.
+- [Documentación oficial de la API de Hevy](https://api.hevyapp.com/docs/)
 
 ## Criterio para documentar
 

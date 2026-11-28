@@ -1,0 +1,63 @@
+:root { color-scheme: dark; background: #1c1c1e; color: #f5f5f7; }
+:root[data-theme="light"] { color-scheme: light; background: #f5f5f7; color: #17211d; }
+body { margin: 0; }
+.report-status { margin: 24px auto; padding: 0 16px; max-width: 760px; font: 16px system-ui, sans-serif; }
+
+.report-theme-toggle {
+  flex: none;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--li-border);
+  border-radius: 9px;
+  background: var(--li-control, #fff);
+  color: var(--li-text);
+  font: 600 12px/1.2 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  cursor: pointer;
+}
+.report-theme-toggle:hover { background: var(--li-control-hover, #edf0ef); }
+.report-theme-toggle:focus-visible,
+:root[data-theme="dark"] .li-report a:focus-visible {
+  outline: 2px solid var(--li-brand);
+  outline-offset: 3px;
+}
+
+:root[data-theme="dark"] .li-report {
+  --li-text: #f5f5f7;
+  --li-muted: #a1a1a6;
+  --li-border: #38383a;
+  --li-brand: #ff8d84;
+  --li-up: #83c8b4;
+  --li-trend-bg: transparent;
+  --li-page: #1c1c1e;
+  --li-surface: #2c2c2e;
+  --li-trend-text: #fff;
+  --li-trend-grid: #38383a;
+  --li-trend-axis: #48484a;
+  --li-down: #ff8d84;
+  --li-control: #2c2c2e;
+  --li-control-hover: #3a3a3c;
+  --li-empty-block: #3a3a3c;
+  --li-gauge-outline: #f5f5f7;
+  --li-verdict-green: #83c8b4;
+  --li-verdict-gold: #d9aa6a;
+  --li-verdict-violet: #a8a3e0;
+  background: var(--li-page);
+  box-shadow: none;
+}
+:root[data-theme="dark"] .li-report .li-logo { background: #2b1817; color: var(--li-brand); }
+:root[data-theme="dark"] .li-report .li-opportunity > span {
+  background: #2c2c2e;
+  color: var(--li-text);
+}
+:root[data-theme="dark"] .li-report .li-heart { color: var(--li-brand); }
+
+.report-original-chart { display: block; width: 100%; height: 727px; border: 0; background: #1c1c1e; }
+@media (max-width: 360px) { .report-original-chart { height: 754px; } }
+:root[data-theme="light"] .report-original-chart { background: #f5f5f7; }
+
+.report-chart-frame { position: relative; }
+.report-chart-frame > h3 {
+  position: absolute;
+  left: 16px;
+  pointer-events: none;
+}

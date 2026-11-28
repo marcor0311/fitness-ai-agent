@@ -7,13 +7,15 @@
 | Conectar Hevy | Raíz | `python3 -m fitness_agent setup` |
 | Descargar B, D y E | Raíz | `python3 -m fitness_agent sync` |
 | Descargar lo recibido por el webhook | Raíz | `python3 -m fitness_agent pull` |
-| Reportar entrenamientos nuevos | Raíz | `python3 -m fitness_agent report` |
+| Abrir la muestra sintética del reporte | Raíz | `npm --prefix frontend run dev` |
+| Exportar reporte calculado Markdown y JSON | Raíz | `python3 -m fitness_agent report` |
 | Cambiar una rutina | Raíz | `routine export` → editar → `routine apply` → `--confirm` |
 | Ubicar máquinas en 3D | Raíz | `python3 -m fitness_agent gym space` |
 | Distancias y orden por cercanía | Raíz | `python3 -m fitness_agent gym graph` |
 | Ver el recorrido de cada rutina en 3D | Raíz | `python3 -m fitness_agent gym path` |
-| Pruebas Python | Raíz | `python3 -m unittest discover -s tests -v` |
-| Pruebas del receptor | `cloudflare/` | `npm test` |
+| Pruebas Python | Raíz | `npm --prefix frontend run build:gym`, luego `python3 -m unittest discover -s tests -v` |
+| Pruebas del Worker | `cloudflare/` | `npm run typecheck && npm test` |
+| Editar el orbe | Raíz | `npm --prefix frontend run orb-editor` |
 
 El [README de Cloudflare](../../cloudflare/README.md) contiene despliegue, secretos y URL. Mantener la cuenta en Free.
 

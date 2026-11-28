@@ -4,10 +4,12 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "dev": "npm run build:report && wrangler dev",
+    "deploy": "npm run build:report && wrangler deploy",
     "db:local": "wrangler d1 migrations apply DB --local",
-    "db:remote": "wrangler d1 migrations apply DB --remote"
+    "db:remote": "wrangler d1 migrations apply DB --remote",
+    "build:report": "npm --prefix ../frontend run build:report",
+    "typecheck": "../frontend/node_modules/.bin/tsc -p tsconfig.json"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

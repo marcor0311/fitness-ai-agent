@@ -211,7 +211,7 @@ class MachineTests(unittest.TestCase):
 
     def test_models_are_consistent(self):
         self.assertEqual(len(machines.MODEL_IDS), len(machines.MODELS))
-        page = (Path(gym.__file__).parent / "machine_models.js").read_text(encoding="utf-8")
+        page = (Path(gym.__file__).parent.parent / "frontend" / "gym" / "machine-models.ts").read_text(encoding="utf-8")
         for model_id in machines.MODEL_IDS:
             self.assertIn(f"  {model_id}(g) {{", page, f"Falta el modelo 3D de {model_id}")
         for model in machines.MODELS:

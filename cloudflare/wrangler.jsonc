@@ -2,11 +2,16 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "fitness-hevy-webhook",
   "account_id": "da7965eb00ae1ec17c868f8ebd661056",
-  "main": "src/worker.mjs",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-11-13",
   "workers_dev": true,
   "triggers": {
     "crons": ["2-59/5 * * * *"]
+  },
+  "assets": {
+    "directory": ".report-assets",
+    "binding": "REPORT_ASSETS",
+    "run_worker_first": true
   },
   "d1_databases": [
     {

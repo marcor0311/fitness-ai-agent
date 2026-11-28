@@ -9,7 +9,8 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 from fitness_agent import cloud
-from fitness_agent.cli import main, private_write
+from fitness_agent.cli import main
+from fitness_agent.runtime import private_write
 from fitness_agent.hevy import ACTIVE_ROUTINES, HevyClient, HevyError, NoRedirects, select_routines
 from fitness_agent.review import build_snapshot, load_preferences, render_report
 
@@ -245,9 +246,9 @@ class CliTests(unittest.TestCase):
         client.routines.return_value = routines()
         client.workouts.return_value = [workout()]
         client.exercise.return_value = {"id": "test-exercise", "primary_muscle_group": "back"}
-        with tempfile.TemporaryDirectory() as folder, patch("fitness_agent.cli.ROOT", Path(folder)), \
-                patch("fitness_agent.cli.load_key", return_value="secret"), \
-                patch("fitness_agent.cli.HevyClient", return_value=client), \
+        with tempfile.TemporaryDirectory() as folder, patch("fitness_agent.runtime.ROOT", Path(folder)), \
+                patch("fitness_agent.runtime.load_key", return_value="secret"), \
+                patch("fitness_agent.commands.training.HevyClient", return_value=client), \
                 patch("fitness_agent.review.datetime") as clock:
             clock.now.return_value = NOW
             clock.fromisoformat.side_effect = datetime.fromisoformat
@@ -265,7 +266,7 @@ class CliTests(unittest.TestCase):
         inventory = {"format": 1, "gyms": [{"id": "g", "name": "G", "zones": [], "nearby": [], "stations": [
             {"id": "s1", "name": "Uno", "exercise_template_ids": ["a"], "position": [0, 0, 0]},
             {"id": "s2", "name": "Dos", "exercise_template_ids": ["b"], "position": [3, 0, 4]}]}]}
-        with tempfile.TemporaryDirectory() as folder, patch("fitness_agent.cli.ROOT", Path(folder)), \
+        with tempfile.TemporaryDirectory() as folder, patch("fitness_agent.runtime.ROOT", Path(folder)), \
                 patch("sys.stdout") as out:
             data = Path(folder) / "data"
             data.mkdir()
@@ -280,8 +281,8 @@ class CliTests(unittest.TestCase):
         self.assertIn("Libre: 5,0 m.", printed)
 
     def test_invalid_preferences_stop_sync_before_calling_hevy(self):
-        with tempfile.TemporaryDirectory() as folder, patch("fitness_agent.cli.ROOT", Path(folder)), \
-                patch("fitness_agent.cli.HevyClient") as client:
+        with tempfile.TemporaryDirectory() as folder, patch("fitness_agent.runtime.ROOT", Path(folder)), \
+                patch("fitness_agent.commands.training.HevyClient") as client:
             private_write(Path(folder) / "data/preferences.json", "{")
             self.assertEqual(main(["sync"]), 1)
             client.assert_not_called()

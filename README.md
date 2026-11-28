@@ -45,7 +45,7 @@ Los archivos contienen información personal y se excluyen de Git. Cada ejecuci�
 
 En [cloudflare/README.md](cloudflare/README.md) está preparado un receptor para **Cloudflare Workers Free + D1 Free**, pensado para funcionar aunque la computadora esté apagada. Recibe y guarda únicamente los entrenamientos nuevos desde que se active la suscripción en Hevy; no sube rutinas, historial anterior ni archivos locales.
 
-El receptor está desplegado en Workers Free y suscrito en Hevy. Guarda el aviso antes del 200, consulta el entrenamiento por ID en segundo plano y recupera pendientes con un cron. El recorrido completo se verificó con un entrenamiento nuevo de prueba creado por el usuario, sin importar historial. No incluye análisis de IA de pago ni envíos de notificaciones.
+El Worker guarda el aviso antes de responder con 200, consulta el entrenamiento por ID en segundo plano y recupera pendientes con un cron.
 
 Para descargar los entrenamientos que recibió el webhook:
 
@@ -66,6 +66,17 @@ Genera `data/reports/<id>.md` y `.json` con la estructura de [docs/draft.md](doc
 
 Cada reporte guarda la versión del análisis y una huella del entrenamiento: repetir el comando no lo duplica, y se regenera solo si Hevy muestra una edición o cambia la versión. `--force` lo regenera igualmente. Si un entrenamiento recibido ya no está en Hevy, el reporte lo indica.
 
+## Lift Intelligence V8
+
+El Worker guarda reportes y gráficas en D1 y devuelve un enlace firmado a la vista React. Para abrir una muestra sintética de forma local:
+
+```sh
+npm ci --prefix frontend
+npm --prefix frontend run dev
+```
+
+[Frontend](frontend/README.md) · [API del Worker](docs/integrations/worker.md)
+
 ## Cambiar una rutina con respaldo
 
 ```sh
@@ -78,6 +89,8 @@ python3 -m fitness_agent routine apply data/routines/<id>.json --confirm  # apli
 `apply` valida el archivo y comprueba que la rutina siga en la versión exportada; terminar un entrenamiento también la actualiza, así que conviene exportar justo antes de editar. Con `--confirm` guarda el estado anterior en `data/changes/`, escribe con `PUT /v1/routines/{id}` y vuelve a leer la rutina para verificar el resultado. Es la única escritura del proyecto.
 
 ## Espacio del gimnasio (3D)
+
+Instalá las dependencias de frontend con `npm ci --prefix frontend` antes de abrir el editor.
 
 ```sh
 python3 -m fitness_agent gym space   # abre el plano 3D en el navegador para ubicar las máquinas
@@ -95,7 +108,7 @@ Las paredes aparecen solas entre salas distintas. Una sala sin la casilla **Pare
 
 Del plano pintado (`layout.grid`) sale lo que usan el grafo y `gym path`: el contorno, una sección por sala y las paredes entre salas con sus puertas. Cada máquina muestra su sección, y las que quedan fuera del contorno o encima de un muro se marcan para revisar. Si el plano todavía no sirve (partes separadas, o dos partes que se tocan solo por una esquina), la página dice qué corregir y no lo guarda.
 
-Hevy no ofrece modelos 3D: los modelos se dibujan con three.js a partir de la clasificación de `fitness_agent/machines.py`. La página necesita internet para cargar la librería; los datos no salen del equipo. El catálogo se descarga la primera vez en `data/exercise-catalog.json` y se actualiza con `gym catalog`.
+Hevy no ofrece modelos 3D: los modelos se dibujan con three.js a partir de la clasificación de `fitness_agent/machines.py`. Three.js se compila localmente con el frontend. El plano y el inventario se sirven en loopback. El catálogo se descarga la primera vez en `data/exercise-catalog.json` y se actualiza con `gym catalog`.
 
 ## Grafo de cercanía
 
@@ -145,8 +158,17 @@ El cliente Python hace consultas `GET` y una única escritura, `routine apply --
 
 ## Verificación
 
+Usá Node.js 22.18 o posterior para compilar y probar el frontend y el Worker.
+
 ```sh
+npm ci --prefix frontend
+npm ci --prefix cloudflare
+npm --prefix frontend run build:gym
 python3 -m unittest discover -s tests -v
+npm --prefix cloudflare test
+npm --prefix frontend test
+npm --prefix cloudflare run typecheck
+npm --prefix frontend run build:report
 ```
 
-Las pruebas cubren paginación, autenticación sin exposición de claves, reintentos, selección de rutinas, fechas, asociaciones ambiguas, exclusión de calentamientos, preferencias, descarga desde Cloudflare, reportes, cambios de rutina, inventario, clasificación de máquinas, espacio 3D y grafo de cercanía, con respuestas simuladas. Para verificar acceso real a tu cuenta hace falta configurar la credencial.
+Las pruebas cubren paginación, autenticación sin exposición de claves, reintentos, selección de rutinas, fechas, asociaciones ambiguas, exclusión de calentamientos, preferencias, descarga desde Cloudflare, reportes, cambios de rutina, reportes privados y enlaces firmados, inventario, clasificación de máquinas, espacio 3D y grafo de cercanía, con respuestas simuladas. Para verificar acceso real a tu cuenta hace falta configurar la credencial.

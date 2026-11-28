@@ -1,0 +1,17 @@
+{
+  "colors": ["#1b2f73", "#3c8fd4", "#d5ecf3", "#e6b5ef"],
+  "coreOffset": 0.49,
+  "crescentReach": 0.96,
+  "crescentWidth": 0.34,
+  "speed": 1.17,
+  "sway": 1.9,
+  "spin": 0,
+  "flow": 1.45,
+  "lightDrift": 0.7,
+  "pulse": 1.35,
+  "size": 0.95,
+  "warmLight": 1.11,
+  "rim": 0.66,
+  "exposure": 0.88,
+  "grain": 0.13
+}

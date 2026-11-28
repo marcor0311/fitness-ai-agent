@@ -1,7 +1,7 @@
-"""Espacio 3D del gimnasio: sirve gym_space.html para ubicar máquinas y guarda data/gyms.json validado.
+"""Espacio 3D del gimnasio: sirve la app React para ubicar máquinas y guarda data/gyms.json validado.
 
 El grafo de cercanía es otra función (gym graph) y su recorrido 3D otra página (gym path, en gym_path.py); este
-servidor solo carga, valida y guarda el plano. Ambas páginas comparten local_handler y machine_models.js.
+servidor solo carga, valida y guarda el plano. Ambas páginas comparten el servidor local y los modelos Three.js.
 
 Solo escucha en 127.0.0.1. Cada arranque genera un token que la página envía en cada consulta; sin él, o con
 otro Host, se rechaza la solicitud. Así otra página abierta en el navegador no puede leer ni escribir el inventario.
@@ -12,6 +12,7 @@ import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
+import re
 import secrets
 import threading
 from urllib.parse import urlsplit
@@ -20,7 +21,8 @@ from . import gym, machines
 from .hevy import HevyError
 
 
-PAGE = Path(__file__).with_name("gym_space.html")
+GYM_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist" / "gym"
+PAGE = GYM_DIST / "space" / "index.html"
 MAX_BODY = 4 * 1024 * 1024
 
 
@@ -105,17 +107,13 @@ class Conflict(HevyError):
     pass
 
 
-MODELS_JS = Path(__file__).with_name("machine_models.js")
-
-
 def local_handler(token, port, page):
     """Base para las páginas locales: solo Host local, token en cada consulta de datos y archivos estáticos.
 
     La usan gym space y gym path; cada una agrega sus rutas de datos en do_GET/do_POST.
     """
     allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
-    static = {"/": (page, "text/html; charset=utf-8"),
-              "/machine_models.js": (MODELS_JS, "text/javascript; charset=utf-8")}
+    asset_types = {"js": "text/javascript; charset=utf-8", "css": "text/css; charset=utf-8"}
 
     class LocalHandler(BaseHTTPRequestHandler):
         server_version = "fitness-gym"
@@ -144,12 +142,24 @@ def local_handler(token, port, page):
             return True
 
         def _static(self, route):
-            """Sirve la página o el módulo de modelos; devuelve False si la ruta no es estática."""
-            if route not in static:
+            """Serve only this page and its compiled JS/CSS, independently of the JSON API."""
+            if route == "/":
+                path, content_type = page, "text/html; charset=utf-8"
+            elif match := re.fullmatch(r"/assets/[\w.-]+\.(js|css)", route):
+                path, content_type = page.parent / route.lstrip("/"), asset_types[match[1]]
+            else:
                 return False
-            if self._allowed(needs_token=False):
-                path, content_type = static[route]
-                self._send(200, path.read_bytes(), content_type)
+            if not self._allowed(needs_token=False):
+                return True
+            try:
+                data = path.read_bytes()
+            except FileNotFoundError:
+                if route == "/":
+                    self._send(503, {"error": "Compilá el gimnasio con npm --prefix frontend run build:gym."})
+                else:
+                    self._send(404, {"error": "No existe."})
+            else:
+                self._send(200, data, content_type)
             return True
 
         def _run(self, action):

@@ -3,3 +3,8 @@ HEVY_API_KEY=""
 # Encabezados Authorization completos; usar dos valores aleatorios diferentes.
 HEVY_WEBHOOK_AUTH="Bearer reemplazar-por-secreto-aleatorio"
 READ_API_AUTH="Bearer reemplazar-por-otro-secreto-aleatorio"
+# Para publicar gráficas e informes desde la Mac, distinto de los otros dos.
+CHART_UPLOAD_AUTH="Bearer reemplazar-por-un-tercer-secreto-aleatorio"
+
+# Independent, random secret of at least 32 characters for private report links.
+REPORT_SIGNING_KEY=replace-with-a-random-report-signing-key
