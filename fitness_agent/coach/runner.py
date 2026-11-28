@@ -7,11 +7,13 @@ import os
 from pathlib import Path
 import re
 
-from .. import cloud, store
+from .. import cloud, hevy_web, store
+from ..runtime import credential
 from ..workout import key
 from ..hevy import HevyClient, HevyError
 from ..review import load_preferences, timestamp
 from . import gmail, graph, memory, metrics, presentation, web_report
+from .cardiovascular import snapshot_from_chart
 from .chatgpt import ChatGPTSession
 from .gmail import GmailAmbiguous, GmailUnavailable
 from .private import CoachError, save_settings, settings
@@ -25,9 +27,22 @@ def now():
     return datetime.now(timezone.utc)
 
 
+def has_pulse(capture):
+    return isinstance(capture, dict) and bool((capture.get("biometrics") or {}).get("heart_rate_samples"))
+
+
+def latest_pulse(workout_id):
+    """Captura de Hevy Web con pulso del entrenamiento, si sigue siendo el último del perfil público."""
+    username = credential("HEVY_USERNAME").strip()
+    if not username:
+        raise HevyError("falta HEVY_USERNAME en .env.")
+    return snapshot_from_chart(hevy_web.latest_workout(workout_id, username))
+
+
 class Runner:
-    def __init__(self, root, write, load_key, load_read_auth, log=print, *, load_report_auth):
+    def __init__(self, root, write, load_key, load_read_auth, log=print, *, load_report_auth, fetch_pulse=None):
         self.root, self.write, self.log = root, write, log
+        self.fetch_pulse = fetch_pulse or latest_pulse
         self.data = root / "data"
         self.folder = self.data / "coach"
         self.load_key, self.load_read_auth = load_key, load_read_auth
@@ -111,11 +126,25 @@ class Runner:
             stored = None
         incoming = received.get("enrichment")
         if stored is None and isinstance(incoming, dict) and str(incoming.get("id", "")).lower() == workout_id.lower():
-            self.write(self.data / "heart-rate" / f"{workout_id.lower()}.json",
-                       json.dumps(incoming, ensure_ascii=False) + "\n")
-            self.db.put_heart_rate(incoming)
-            return incoming
-        return stored
+            self.keep_capture(workout_id, incoming)
+            stored = incoming
+        if has_pulse(stored):
+            return stored
+        # Sin pulso guardado: se pide ahora, mientras siga siendo el último entrenamiento del perfil público.
+        # Una sola petición, sin reintentos; si falla, el reporte sale sin la sección de pulso.
+        try:
+            fetched = self.fetch_pulse(workout_id)
+        except HevyError as error:
+            self.log(f"  Pulso no disponible: {error}")
+            return stored
+        if fetched is None:
+            return stored
+        self.keep_capture(workout_id, fetched)
+        return fetched
+
+    def keep_capture(self, workout_id, capture):
+        self.write(self.data / "heart-rate" / f"{workout_id.lower()}.json", json.dumps(capture, ensure_ascii=False) + "\n")
+        self.db.put_heart_rate(capture)
 
     def saved_order(self, workout_id):
         """Saved Hevy Web capture of an earlier workout: the only source of its real exercise order."""

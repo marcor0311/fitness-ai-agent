@@ -35,6 +35,23 @@ class ExecutionOrderTest(unittest.TestCase):
         self.assertEqual(cardiovascular.execution_order(snap, meta, exercises, within_session=False),
                          {"exercise-2": 1, "exercise-1": 2})
 
+    def test_supersets_and_alternated_exercises_are_ordered_by_first_set(self):
+        meta, exercises = workout("a", "b", "c")
+        # a and b alternate as a superset; c comes after.
+        snap = self.snapshot([("a", ["2026-11-23T18:01:00Z", "2026-11-23T18:05:00Z"]),
+                              ("b", ["2026-11-23T18:03:00Z", "2026-11-23T18:06:00Z"]),
+                              ("c", ["2026-11-23T18:20:00Z"])])
+        self.assertEqual(cardiovascular.execution_order(snap, meta, exercises),
+                         {"exercise-1": 1, "exercise-2": 2, "exercise-3": 3})
+
+    def test_overlap_still_blocks_heart_rate_windows(self):
+        meta, exercises = workout("a", "b")
+        raw = [{"template_id": "a", "completed_at": ["2026-11-23T18:01:00Z", "2026-11-23T18:05:00Z"]},
+               {"template_id": "b", "completed_at": ["2026-11-23T18:03:00Z"]}]
+        start = cardiovascular.hevy_web.moment("2026-11-23T18:00:00Z")
+        self.assertEqual(cardiovascular.match_completion_groups(raw, exercises, start, 3600), [])
+        self.assertEqual(len(cardiovascular.match_completion_groups(raw, exercises, start, 3600, allow_overlap=True)), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

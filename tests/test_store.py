@@ -167,3 +167,38 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(result["saved"], 2)
         self.assertEqual([r["report"] for r in self.store.reports("r-b")], [None, {"executive": {"headline": "x"}}, None])
 
+    def test_rebuild_updates_deterministic_context_in_place(self):
+        order = {"value": 1}
+
+        def build(item, history, templates, snapshot, **_):
+            return dict(context(item["id"]), order=order["value"])
+
+        rebuild_reports(self.store, build, log=lambda _: None)
+        order["value"] = 2
+        result = rebuild_reports(self.store, build, log=lambda _: None)
+        self.assertEqual((result["saved"], result["updated"]), (0, 3))
+        self.assertEqual([r["revision"] for r in self.store.reports("r-b")], [1, 1, 1])
+        self.assertEqual({r["context"]["order"] for r in self.store.reports("r-b")}, {2})
+        self.assertEqual(rebuild_reports(self.store, build, log=lambda _: None)["unchanged"], 3)
+
+
+class DeletedWorkoutTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.store = Store(Path(self.tmp.name) / "fitness.db")
+        self.item = workout("gone", "2026-11-13T22:52:17+00:00", routine=None)
+        self.store.put_workout(self.item, "webhook")
+        self.store.mark_deleted({"gone"})
+
+    def tearDown(self):
+        self.store.close()
+        self.tmp.cleanup()
+
+    def test_stale_webhook_does_not_revive_a_deleted_workout(self):
+        self.assertEqual(self.store.put_workout(self.item, "webhook"), "unchanged")
+        self.assertEqual(self.store.workouts(), [])
+
+    def test_official_api_can_restore_it(self):
+        self.assertEqual(self.store.put_workout(self.item, "hevy"), "updated")
+        self.assertEqual(len(self.store.workouts()), 1)
+

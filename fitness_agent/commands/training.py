@@ -175,7 +175,8 @@ def store_command(action, limit=None):
             preferences = load_preferences(runtime.ROOT / "data" / "preferences.json") or {}
             result = store.rebuild_reports(db, metrics.build,
                                            timezone_name=preferences.get("timezone") or "America/Costa_Rica")
-            print(f"Reportes deterministas: {result['saved']} guardados.")
+            print(f"Reportes deterministas: {result['saved']} nuevos, {result['updated']} actualizados, "
+                  f"{result['unchanged']} sin cambios.")
             for item in result["skipped"]:
                 print(f"  Omitido: {item}")
         elif action == "push":
