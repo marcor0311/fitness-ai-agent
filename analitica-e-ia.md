@@ -2,6 +2,8 @@
 
 Propuesta para discutir. El reporte debería poder explicar por qué una misma caída de rendimiento significa algo distinto cuando alguien retoma después de una pausa, está recuperándose o acaba de pasar de volumen a déficit. Para eso propongo **calcular el contexto con el histórico y darle al LLM un resumen estructurado**. El LLM usa esa evidencia para decidir qué importa en la sesión y expresarlo en lenguaje natural.
 
+Queda pendiente revisar la estructura del documento para que el flujo propuesto se entienda desde los datos de entrada hasta el veredicto.
+
 `Performance Change` compara con la última sesión de la misma rutina. La versión del Worker que motivó esta propuesta también calcula comparaciones por ejercicio y vistas de varios períodos. Escribe el veredicto antes de redactar esas vistas y envía dos sesiones completas y un bloque de perfil como parte del contexto principal. Podemos reemplazar parte de ese detalle por evidencia preparada para el veredicto. [Historial que usa el reporte](docs/architecture/data-storage.md#qué-historial-usa-cada-sección-del-reporte)
 
 ## Qué resuelve la analítica y qué resuelve el LLM
