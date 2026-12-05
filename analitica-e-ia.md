@@ -67,3 +67,9 @@ El flujo puede tener nodos para comparabilidad, trayectoria y contexto del atlet
 Comparar el veredicto actual con uno generado a partir del resumen compacto. Usar primero casos históricos evaluados con los datos disponibles a la fecha y pares de ejemplos sintéticos que cambien un solo dato. Los casos deberían cubrir una sesión floja después de un máximo, un regreso declarado frente a una brecha sin confirmar, una reducción planificada durante recuperación, una transición a déficit y varias caídas en ejercicios comparables.
 
 Evaluaría si mantiene exactas las cifras, elige una referencia pertinente, cambia la conclusión cuando cambia la evidencia y expresa incertidumbre cuando faltan datos. Para el formato actual, la salida es un juicio contextual. Si más adelante se decide añadir recomendaciones directas, una caída aislada y varios entrenamientos comparables en retroceso deben llevar a lecturas distintas. La comparación inicial puede hacerse localmente con evidencia calculada en modo determinista y revisión manual. [Flujo local del repo](README.md#lift-intelligence-by-email)
+
+### Un veredicto que reconozca el progreso
+
+Probar que el veredicto siga siendo útil cuando el atleta progresa, se estanca, retoma o acumula varias caídas, y cuando un ejercicio se hace al inicio, en medio o al final de la rutina. Si cambió el orden de ejecución, comprobar qué series siguen siendo comparables y mencionar el cambio cuando ayude a entender el resultado.
+
+Si hoy rinde por debajo de la sesión anterior tras meses de mejora, conservar la caída en la comparación puntual y darle su lugar a la trayectoria. Reconocer avances concretos cuando los datos los respalden, por ejemplo, seguir por encima del nivel habitual de meses atrás o mantener carga y repeticiones en otros ejercicios. Si el retroceso se repite en sesiones comparables, explicarlo con claridad y señalar qué dato ayudaría a entenderlo. El tono debe ser constructivo en ambos casos.
